@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>File Converters Dashboard - Notexia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #000000; --app-gradient: linear-gradient(135deg, #000000 0%, #434343 100%); }
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; margin: 0; background: #f8f9fa; color: #1f2937; }
+        .app-nav { background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(20px) saturate(180%); border-bottom: 1px solid rgba(0,0,0,0.08); box-shadow: 0 2px 20px rgba(0,0,0,0.04); position: sticky; top: 0; z-index: 1000; }
+        .nav-container { max-width: 1400px; margin: 0 auto; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; height: 80px; }
+        .nav-brand { display: flex; align-items: center; gap: 12px; font-size: 28px; font-weight: 900; color: var(--primary); text-decoration: none; }
+        .nav-actions { display: flex; gap: 16px; align-items: center; }
+        .btn-purple { padding: 12px 28px; border-radius: 12px; font-weight: 700; background: var(--app-gradient); color: white; border: none; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s ease; cursor: pointer; font-size: 15px; }
+        .btn-purple:hover { transform: translateY(-3px); }
+        .btn-outline-purple { padding: 12px 28px; border-radius: 12px; font-weight: 700; background: transparent; color: #000000; border: 2px solid #000000; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s ease; cursor: pointer; font-size: 15px; }
+        .btn-outline-purple:hover { background: #000000; color: white; }
+        .container { max-width: 1400px; margin: 40px auto; padding: 0 40px; }
+        .page-header { text-align: center; margin-bottom: 48px; }
+        .page-header h1 { font-size: 2.75rem; font-weight: 900; background: var(--app-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0 0 16px 0; }
+        .page-header p { color: #6b7280; font-size: 1.15rem; margin: 0; }
+        .tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+        .tool-card { background: white; border-radius: 16px; padding: 28px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; transition: all 0.3s ease; position: relative; overflow: hidden; text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
+        .tool-card::before { content: ''; position: absolute; top: 0; right: -50px; width: 180px; height: 180px; border-radius: 50%; opacity: 0.06; pointer-events: none; }
+        .tool-card:nth-child(1)::before { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .tool-card:nth-child(2)::before { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .tool-card:nth-child(3)::before { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .tool-card:nth-child(4)::before { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .tool-card:nth-child(5)::before { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .tool-card:nth-child(6)::before { background: linear-gradient(135deg, #9f00ff 0%, #4b00ff 100%); }
+        .tool-icon { font-size: 48px; margin-bottom: 16px; }
+        .tool-card h3 { margin: 0 0 12px 0; font-size: 1.3rem; font-weight: 700; color: #1f2937; }
+        .tool-card p { margin: 0; color: #6b7280; font-size: 0.95rem; line-height: 1.6; }
+        .tool-card:hover { transform: translateY(-8px); box-shadow: 0 15px 40px rgba(0,0,0,0.1); }
+        @media (max-width: 768px) { .nav-container { padding: 0 20px; } .container { padding: 0 20px; } .tool-grid { grid-template-columns: 1fr; } .page-header h1 { font-size: 2rem; } }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-global.css') }}" />
+</head>
+<body>
+    <nav class="app-nav">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">📚 Notexia</a>
+            <div class="nav-actions">
+                <a href="/tools" class="btn-outline-purple">⬅️ Back</a>
+                <a href="/app" class="btn-outline-purple">🏠 Home</a>
+                <a href="/dashboard" class="btn-outline-purple">Dashboard</a>
+                <a href="/settings" class="btn-outline-purple">Settings</a>
+                <a href="/profile" class="btn-outline-purple">Profile</a>
+                <a href="/review_notes" class="btn-purple">📄 Review</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>📂 File Converters</h1>
+            <p>Choose a converter type to get started</p>
+        </div>
+        
+        <div class="tool-grid">
+            <a href="/image-converters" class="tool-card">
+                <div class="tool-icon">🖼️</div>
+                <h3>Image Converters</h3>
+                <p>Convert images to PDF, PNG, and more</p>
+            </a>
+            
+            <a href="/pdf-converters" class="tool-card">
+                <div class="tool-icon">📄</div>
+                <h3>PDF Converters</h3>
+                <p>Convert PDFs to images, Word, text, PPT</p>
+            </a>
+            
+            <a href="/word-converters" class="tool-card">
+                <div class="tool-icon">📝</div>
+                <h3>Word Converters</h3>
+                <p>Convert Word to PDF, text, markdown</p>
+            </a>
+            
+            <a href="/ppt-converters" class="tool-card">
+                <div class="tool-icon">🎯</div>
+                <h3>PowerPoint Converters</h3>
+                <p>Convert PowerPoint to PDF, text</p>
+            </a>
+            
+            <a href="/ocr-converters" class="tool-card">
+                <div class="tool-icon">🔍</div>
+                <h3>OCR Converters</h3>
+                <p>Extract text from images</p>
+            </a>
+            
+            <a href="/pdf-utilities" class="tool-card">
+                <div class="tool-icon">⚙️</div>
+                <h3>PDF Utilities</h3>
+                <p>Merge, split, and encrypt PDFs</p>
+            </a>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/landing-global.js') }}" defer></script>
+    {% include 'ai_bot_widget.html' %}
+</body>
+</html>

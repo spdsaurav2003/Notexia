@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notexia – Create Notes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Serif:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+    <style>
+        /* Match Landing Page Theme */
+        :root {
+            --primary: #d4af37;
+            --secondary: #a87f1f;
+            --accent: #1f2937;
+            --app-gradient: linear-gradient(145deg, #f7e08a, #d4af37);
+            --type-title: clamp(1.5rem, 2.8vw, 2rem);
+            --type-subtitle: 0.95rem;
+            --type-label: 0.9rem;
+            --type-body: 0.9rem;
+            --type-hint: 0.78rem;
+            --space-card: 20px;
+            --space-card-compact: 18px;
+            --space-grid: 10px;
+            --space-field-gap: 7px;
+            --space-field-pad: 10px;
+            --radius-card: 12px;
+            --radius-field: 10px;
+            --radius-input: 8px;
+            --field-py: 11px;
+            --field-px: 12px;
+            --page-max: 1400px;
+            --page-gutter: 24px;
+            --page-gutter-mobile: 16px;
+        }
+        
+        body {
+            font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(212, 175, 55, 0.14), transparent 30%),
+                radial-gradient(circle at top right, rgba(34, 197, 255, 0.10), transparent 24%),
+                linear-gradient(180deg, #ffffff 0%, #f7f9ff 44%, #eef3fb 100%);
+            color: #17181d;
+        }
+
+        /* Remove global top-padding gap for this page */
+        body.create-page {
+            padding-top: 0 !important;
+            overflow-x: hidden;
+        }
+        
+        /* Premium Navigation matching landing */
+        .app-nav {
+            position: fixed;
+            inset: 0 0 auto 0;
+            height: 74px;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(23,24,29,0.1);
+            padding: 0;
+            box-shadow: none;
+            transition: box-shadow 220ms ease, background 220ms ease;
+        }
+        
+        .nav-container {
+            width: min(var(--page-max), calc(100% - var(--page-gutter)));
+            margin: 0 auto;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+            gap: 14px;
+            position: relative;
+        }
+        
+        .nav-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            color: #17181d;
+            text-decoration: none;
+            letter-spacing: 0.2px;
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
+            position: static;
+            transform: none;
+        }
+        
+        .nav-brand:hover {
+            transform: translateY(-1px);
+        }
+
+        .nav-brand .brand-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            overflow: hidden;
+            box-shadow: 0 8px 18px rgba(212, 175, 55, 0.24);
+        }
+
+        .nav-brand .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .brand-name,
+        .nav-brand .brand-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #17181d;
+            letter-spacing: 0.2px;
+        }
+
+        .nav-actions {
+            display: flex;
+            list-style: none;
+            gap: 22px;
+            align-items: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-actions a {
+            text-decoration: none;
+            color: #374151;
+            font-weight: 600;
+            font-size: 13px;
+            position: relative;
+        }
+
+        .nav-actions a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -5px;
+            width: 0;
+            height: 2px;
+            border-radius: 20px;
+            background: #d4af37;
+            transition: width 180ms ease;
+        }
+
+        .nav-actions a:hover::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 11px 16px;
+            border: 1px solid transparent;
+            transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease, color 180ms ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-solid {
+            color: #09090b;
+            background: linear-gradient(145deg, #f7e08a, #d4af37);
+            box-shadow: 0 12px 26px rgba(212, 175, 55, 0.28);
+        }
+
+        .user-chip {
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(212, 175, 55, 0.08);
+            color: #3f4450;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            font-weight: 700;
+            font-size: 13px;
+            white-space: nowrap;
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .btn-purple {
+            padding: 11px 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            background: linear-gradient(145deg, #f7e08a, #d4af37);
+            color: #09090b;
+            border: 1px solid rgba(168,127,31,0.55);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 12px 26px rgba(212,175,55,0.20);
+            min-height: 44px;
+            line-height: 1;
+        }
+        
+        .btn-purple:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 32px rgba(212,175,55,0.34);
+        }
+        
+        .btn-outline-purple {
+            padding: 11px 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            background: rgba(255,255,255,0.82);
+            color: #1f2937;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: none;
+            min-height: 44px;
+            line-height: 1;
+        }
+        
+        .btn-outline-purple:hover {
+            background: rgba(255,255,255,0.96);
+            color: #1f2937;
+            transform: translateY(-2px);
+        }
+
+        body.create-page .app-nav .btn {
+            white-space: nowrap;
+        }
+
+        .file-upload-area {
+            border: 2px dashed rgba(212,175,55,0.45);
+            border-radius: 12px;
+            padding: 26px 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.86);
+            cursor: pointer;
+        }
+
+        .upload-placeholder > div:first-child {
+            font-size: 40px !important;
+            margin-bottom: 8px !important;
+        }
+
+        .upload-placeholder p {
+            margin-bottom: 4px;
+        }
+
+        .upload-placeholder p:first-of-type {
+            font-size: 15px !important;
+        }
+
+        .upload-placeholder p:last-of-type {
+            font-size: 12px !important;
+            margin-top: 8px !important;
+        }
+
+        .file-upload-area:hover {
+            border-color: #d4af37;
+            background: rgba(255,255,255,0.95);
+        }
+
+        .file-upload-area.drag-over {
+            border-color: #d4af37;
+            background: rgba(212,175,55,0.08);
+            transform: scale(1.02);
+        }
+
+        .btn-link {
+            background: none;
+            border: none;
+            color: #111111;
+            cursor: pointer;
+            text-decoration: underline;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .camera-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-camera {
+            border: 1px solid rgba(17,24,39,0.18);
+            background: rgba(255,255,255,0.95);
+            color: #111827;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-camera:hover {
+            transform: translateY(-1px);
+            background: #f8f9ff;
+            border-color: #000000;
+        }
+
+        .camera-choice-panel {
+            margin-top: 8px;
+            display: none;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .camera-choice-panel.active {
+            display: flex;
+        }
+
+        .camera-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(4px);
+            padding: 18px;
+        }
+
+        .camera-modal.active {
+            display: flex;
+        }
+
+        .camera-dialog {
+            width: min(760px, 100%);
+            border-radius: 16px;
+            background: #ffffff;
+            border: 1px solid rgba(17,24,39,0.14);
+            box-shadow: 0 20px 52px rgba(15,23,42,0.28);
+            padding: 16px;
+        }
+
+        .camera-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .camera-title {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .camera-close {
+            border: 1px solid rgba(17,24,39,0.18);
+            background: #fff;
+            color: #111827;
+            border-radius: 8px;
+            padding: 6px 10px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .camera-preview {
+            width: 100%;
+            max-height: min(60vh, 480px);
+            background: #0b1220;
+            border-radius: 12px;
+            border: 1px solid rgba(17,24,39,0.15);
+            object-fit: cover;
+        }
+
+        .camera-toolbar {
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .camera-counter {
+            margin-left: auto;
+            font-size: 13px;
+            color: #4b5563;
+            font-weight: 700;
+        }
+
+        .camera-note {
+            margin: 8px 0 0;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .file-list {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            border-left: 4px solid #000000;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .file-icon {
+            font-size: 24px;
+        }
+
+        .file-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .file-size {
+            color: #999;
+            font-size: 13px;
+        }
+
+        .file-remove {
+            background: #ff4444;
+            border: none;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+            transition: all 0.3s ease;
+        }
+
+        .file-remove:hover {
+            background: #cc0000;
+            transform: scale(1.1);
+        }
+
+        .processing-status {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 12px;
+        }
+
+        .studio-stack {
+            display: grid;
+            gap: 18px;
+        }
+
+        .studio-pane {
+            background: rgba(255,255,255,0.9);
+            border: 1px solid rgba(17,24,39,0.1);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .studio-pane h4 {
+            margin: 0 0 8px;
+            font-size: 1rem;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .studio-pane p {
+            margin: 0 0 12px;
+            color: #5b6472;
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+
+        .studio-sep {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(17,24,39,0.16), transparent);
+            margin: 2px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #000000 0%, #434343 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        #processingText {
+            text-align: center;
+            color: #000000;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        /* Hero Section */
+        .hero-shell {
+            width: min(var(--page-max), calc(100% - var(--page-gutter)));
+            margin: 0 auto;
+            padding-top: 94px;
+            box-sizing: border-box;
+        }
+
+        .hero-purple {
+            background: linear-gradient(128deg, rgba(255,255,255,0.82), rgba(255,255,255,0.72));
+            color: #17181d;
+            padding: 44px;
+            margin: 0;
+            border-radius: 28px;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+            gap: 16px;
+            align-items: center;
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid rgba(17,24,39,0.08);
+            box-shadow: 0 26px 64px rgba(15,23,42,0.08);
+        }
+
+        .hero-purple::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=2000&q=80');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.14;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .hero-purple::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 10% 10%, rgba(212,175,55,0.14), transparent 22%),
+                radial-gradient(circle at 92% 18%, rgba(34,163,255,0.10), transparent 24%),
+                linear-gradient(to right, rgba(17,24,39,0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(17,24,39,0.03) 1px, transparent 1px);
+            background-size: auto, auto, 24px 24px, 24px 24px;
+            opacity: 0.28;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-copy,
+        .hero-visual {
+            position: relative;
+            z-index: 2;
+            min-width: 0;
+        }
+
+        .hero-copy {
+            max-width: 100%;
+            padding: 8px 8px 8px 0;
+            overflow: hidden;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(212, 175, 55, 0.08);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            color: #b38a24;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+        
+        .hero-purple h1 {
+            font-family: 'IBM Plex Serif', Georgia, serif;
+            font-size: clamp(2.05rem, 4.7vw, 3.6rem);
+            font-weight: 700;
+            margin: 0 0 12px 0;
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+            color: #17181d;
+            max-width: 18ch;
+            text-wrap: pretty;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+        
+        .hero-purple p {
+            font-size: 1rem;
+            color: #4f5461;
+            margin: 0;
+            max-width: 62ch;
+            line-height: 1.62;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .hero-feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .hero-feature {
+            background: rgba(255,255,255,0.96);
+            border: 1px solid rgba(17,24,39,0.08);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 18px 38px rgba(15,23,42,0.06);
+        }
+
+        .hero-feature h3 {
+            margin: 0 0 8px;
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: #1f2937;
+        }
+
+        .hero-feature p {
+            margin: 0;
+            font-size: 0.95rem;
+            color: #5b6472;
+            line-height: 1.6;
+        }
+
+        .hero-cta-purple {
+            display: flex;
+            gap: 16px;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        
+        .btn-white {
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-weight: 700;
+            background: linear-gradient(145deg, #111111, #050607);
+            color: white;
+            border: 1px solid rgba(0,0,0,0.9);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 14px 30px rgba(15,23,42,0.18);
+        }
+        
+        .btn-white:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 36px rgba(15,23,42,0.24);
+        }
+
+        .hero-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .pill-chip {
+            padding: 9px 12px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.84);
+            border: 1px solid rgba(17,24,39,0.10);
+            box-shadow: 0 8px 20px rgba(15,23,42,0.06);
+            font-size: 13px;
+            font-weight: 700;
+            color: #374151;
+        }
+
+        .hero-visual {
+            display: grid;
+            gap: 14px;
+            width: 100%;
+            justify-self: end;
+            max-width: 560px;
+            padding-right: 0;
+            box-sizing: border-box;
+        }
+
+        .visual-card {
+            background: rgba(255,255,255,0.92);
+            border: 1px solid rgba(17,24,39,0.08);
+            border-radius: var(--radius-card);
+            box-shadow: 0 24px 60px rgba(15,23,42,0.10);
+        }
+
+        .visual-main {
+            padding: 18px;
+            min-height: 290px;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .visual-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 14px;
+        }
+
+        .live-dot {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(17,24,39,0.04);
+            border: 1px solid rgba(17,24,39,0.10);
+            font-size: 12px;
+            color: #374151;
+        }
+
+        .live-dot::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #d4af37;
+            box-shadow: 0 0 0 6px rgba(212,175,55,0.16);
+        }
+
+        .visual-lines {
+            display: grid;
+            gap: 10px;
+            margin: 18px 0 16px;
+        }
+
+        .visual-lines span {
+            display: block;
+            height: 10px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(17,24,39,0.10), rgba(17,24,39,0.04));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .visual-lines span::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(17,24,39,0.08), rgba(212,175,55,0.55));
+        }
+
+        .visual-bubbles {
+            display: grid;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .msg {
+            padding: 12px 14px;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            line-height: 1.55;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            box-sizing: border-box;
+        }
+
+        .msg.user {
+            justify-self: end;
+            background: #0f1115;
+            color: #f8fafc;
+            border: 1px solid rgba(15,17,21,0.55);
+            max-width: 92%;
+        }
+
+        .msg.ai {
+            justify-self: start;
+            background: #f8fafc;
+            color: #334155;
+            border: 1px solid #e5e7eb;
+            max-width: 92%;
+        }
+
+        .visual-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .mini-card {
+            border-radius: var(--radius-card);
+            padding: var(--space-card-compact);
+            background: rgba(255,255,255,0.92);
+            border: 1px solid rgba(17,24,39,0.08);
+            box-shadow: 0 10px 28px rgba(15,23,42,0.08);
+            font-weight: 800;
+            color: #111827;
+            text-align: center;
+        }
+        
+        /* Main Content Area */
+        .content-wrapper {
+            width: min(var(--page-max), calc(100% - var(--page-gutter)));
+            margin: 0 auto 0;
+            padding: 0 0 36px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Main Action Cards */
+        .action-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+            gap: 20px;
+        }
+        
+        .action-card {
+            background: rgba(255,255,255,0.96);
+            border: 1px solid rgba(17,24,39,0.08);
+            border-radius: var(--radius-card);
+            padding: 26px;
+            box-shadow: 0 22px 52px rgba(15,23,42,0.07);
+        }
+        
+        .preview-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+            border: 1px solid rgba(17,24,39,0.08);
+            border-radius: var(--radius-card);
+            padding: 26px;
+            box-shadow: 0 22px 52px rgba(15,23,42,0.07);
+        }
+        
+        .preview-card h3 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin: 0 0 20px 0;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .step-preview {
+            background: rgba(255,255,255,0.95);
+            border-radius: var(--radius-field);
+            padding: var(--space-field-pad);
+            margin-bottom: 8px;
+            border: 1px solid rgba(17,24,39,0.08);
+            box-shadow: 0 8px 18px rgba(15,23,42,0.06);
+        }
+        
+        .step-preview h4 {
+            font-size: var(--type-label);
+            font-weight: 700;
+            color: #111827;
+            margin: 0 0 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .step-preview p {
+            font-size: var(--type-hint);
+            color: #6b7280;
+            margin: 0;
+            line-height: 1.5;
+        }
+        
+        .content-selection-demo {
+            background: rgba(255,255,255,0.95);
+            border-radius: var(--radius-field);
+            padding: var(--space-field-pad);
+            margin-top: 16px;
+            border: 1px dashed #d1d5db;
+        }
+        
+        .demo-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f8fafc;
+            border-radius: 12px;
+            font-size: 0.85rem;
+        }
+        
+        .demo-checkbox {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #000000;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000000;
+            font-weight: bold;
+        }
+        
+        .demo-item.selected {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+        }
+        
+        .demo-item.skipped {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+        
+        .action-card h3 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            margin: 0 0 10px 0;
+            color: #111827;
+            letter-spacing: -0.02em;
+        }
+        
+        .action-card p {
+            color: #5b6472;
+            margin: 0 0 16px 0;
+            line-height: 1.68;
+        }
+        
+        .form-group {
+            margin-bottom: 8px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #111827;
+            font-size: var(--type-label);
+        }
+        
+        .form-group input[type="file"],
+        .form-group textarea,
+        .form-group input[type="text"] {
+            width: 100%;
+            padding: var(--field-py) var(--field-px);
+            border: 1px solid rgba(17,24,39,0.12);
+            border-radius: var(--radius-input);
+            font-size: var(--type-body);
+            transition: all 0.3s ease;
+            font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+            background: rgba(255,255,255,0.95);
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #111111;
+            box-shadow: 0 0 0 3px rgba(17,17,17,0.08);
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        /* Settings and Banners */
+        .action-footer {
+            margin-top: var(--space-grid);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .submit-mode-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .submit-mode-row .submit-mode-btn {
+            min-width: 190px;
+        }
+
+        .mode-descriptions {
+            margin-top: 8px;
+            display: grid;
+            gap: 6px;
+        }
+
+        .mode-hints {
+            margin-top: 6px;
+            display: grid;
+            gap: 6px;
+        }
+
+        .mode-hint {
+            font-size: 0.82rem;
+            color: #6b7280;
+            line-height: 1.45;
+        }
+
+        .mode-hints .mode-hint:first-child {
+            margin-bottom: 1px;
+        }
+
+        .mode-hint strong {
+            color: #374151;
+        }
+
+        .mode-note {
+            font-size: 0.82rem;
+            color: #5b6472;
+            line-height: 1.5;
+            background: rgba(255,255,255,0.88);
+            border: 1px solid rgba(17,24,39,0.08);
+            border-radius: 10px;
+            padding: 9px 11px;
+        }
+
+        .mode-note strong {
+            color: #111827;
+        }
+
+        .mode-explain-panel {
+            margin-bottom: 10px;
+        }
+
+        .mode-explain-panel h4 {
+            font-size: 1rem;
+            font-weight: 800;
+            margin: 0 0 10px;
+            color: #1f2937;
+        }
+
+        
+        .banner {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .banner-warning {
+            background: #fff7df;
+            border: 1px solid #f2c94c;
+            color: #7c5c12;
+        }
+        
+        .banner-info {
+            background: #ecf7ff;
+            border: 1px solid #7cc4ff;
+            color: #0f3a64;
+        }
+        
+        .banner a {
+            color: inherit;
+            text-decoration: underline;
+        }
+        
+        /* Settings Popover */
+        @media (max-width: 1200px) {
+            .action-grid {
+                grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+                gap: 14px;
+            }
+            
+            .preview-card {
+                order: 0;
+            }
+        }
+        
+        @media (max-width: 991px) {
+            .hero-shell {
+                width: min(var(--page-max), calc(100% - var(--page-gutter-mobile)));
+                padding-top: 84px;
+            }
+
+            .action-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .preview-card {
+                order: -1; /* Show preview first on mobile */
+            }
+
+            .nav-container {
+                width: min(var(--page-max), calc(100% - var(--page-gutter-mobile)));
+                height: 100%;
+                justify-content: space-between;
+            }
+            .nav-brand {
+                position: static;
+                transform: none;
+            }
+            .nav-brand:hover {
+                transform: translateY(-1px);
+            }
+            .nav-actions {
+                display: none;
+            }
+            .hero-purple {
+                grid-template-columns: 1fr;
+                gap: 24px;
+                padding: 28px;
+                border-radius: 22px;
+            }
+            .hero-visual {
+                justify-self: stretch;
+                max-width: none;
+                padding-right: 0;
+            }
+            .hero-copy { padding: 10px 0 0; }
+            .hero-purple h1 {
+                font-size: clamp(2.2rem, 5vw, 3.2rem);
+                white-space: normal;
+            }
+            .hero-feature-grid {
+                grid-template-columns: 1fr;
+                margin-top: 14px;
+            }
+            .content-wrapper {
+                width: min(var(--page-max), calc(100% - var(--page-gutter-mobile)));
+                padding: 0 0 30px;
+            }
+            .visual-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-container {
+                width: min(var(--page-max), calc(100% - var(--page-gutter-mobile)));
+                padding: 0;
+                height: 100%;
+            }
+            .nav-cta .btn {
+                padding: 10px 14px;
+                font-size: 13px;
+            }
+            .hero-shell {
+                width: min(var(--page-max), calc(100% - var(--page-gutter-mobile)));
+                padding-top: 78px;
+            }
+            .hero-purple {
+                padding: 22px;
+                border-radius: 18px;
+            }
+            .hero-purple h1 {
+                font-size: 2rem;
+                line-height: 1.3;
+            }
+            .hero-purple p {
+                font-size: 1rem;
+                white-space: normal;
+            }
+            .hero-cta-purple {
+                flex-direction: column;
+                gap: 12px;
+            }
+            .hero-cta-purple a {
+                width: 100%;
+                text-align: center;
+            }
+            .hero-pills {
+                justify-content: flex-start;
+            }
+            .hero-visual {
+                margin-top: 10px;
+            }
+            .content-wrapper {
+                width: min(var(--page-max), calc(100% - var(--page-gutter-mobile)));
+                padding: 0 0 28px;
+            }
+            .action-card, .settings-card, .preview-card {
+                padding: 20px;
+                border-radius: var(--radius-card);
+            }
+            .file-upload-area {
+                padding: 22px 14px;
+            }
+        }
+        
+        @media (max-width: 575px) {
+            .nav-container {
+                width: min(var(--page-max), calc(100% - var(--page-gutter-mobile)));
+                padding: 0;
+                height: 100%;
+            }
+            .nav-cta .btn {
+                padding: 9px 12px;
+                font-size: 12px;
+            }
+            .hero-shell {
+                width: min(var(--page-max), calc(100% - var(--page-gutter-mobile)));
+                padding-top: 74px;
+            }
+            .hero-purple {
+                padding: 18px;
+            }
+            .hero-purple h1 {
+                font-size: 1.75rem;
+                white-space: normal;
+            }
+            .hero-purple p {
+                font-size: 0.95rem;
+                white-space: normal;
+            }
+            .content-wrapper {
+                width: min(var(--page-max), calc(100% - var(--page-gutter-mobile)));
+                padding: 0 0 24px;
+            }
+            .action-card, .settings-card, .preview-card {
+                padding: 18px;
+                border-radius: var(--radius-field);
+            }
+            .file-upload-area {
+                padding: 24px 14px;
+            }
+            .file-item {
+                padding: 10px 12px;
+            }
+            .file-name {
+                font-size: 13px;
+            }
+            .btn-purple, .btn-white, .btn-outline-purple {
+                padding: 12px 20px;
+                font-size: 14px;
+                border-radius: 10px;
+            }
+            .pill-chip {
+                font-size: 12px;
+                padding: 8px 10px;
+            }
+        }
+        
+        @media (max-width: 375px) {
+            .nav-cta .btn {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+            .hero-purple h1 {
+                font-size: 1.55rem;
+                white-space: normal;
+            }
+            .hero-purple p {
+                font-size: 0.9rem;
+                white-space: normal;
+            }
+        }
+    </style>
+</head>
+<body class="create-page">
+    <!-- Navigation matching landing page -->
+    <nav class="app-nav">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                <span class="brand-logo" aria-hidden="true"><img src="{{ url_for('static', filename='images/notexia-logo.svg') }}" alt=""></span>
+                <span class="brand-name">Notexia</span>
+            </a>
+
+            <ul class="nav-actions">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/organize">Organize</a></li>
+                <li><a href="/tools">Tools</a></li>
+                <li><a href="/profile">Profile</a></li>
+            </ul>
+
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-shell">
+        <div class="hero-purple">
+            <div class="hero-copy">
+                <div class="hero-badge">AI Study Suite</div>
+                <h1>Create Smart Study Notes with AI</h1>
+                <p>Upload PDFs and images, add code syntax highlighting, LaTeX equations, and citations. Organize with tags, generate flashcards, and export beautifully formatted notes.</p>
+            </div>
+
+            <div class="hero-visual">
+                <div class="visual-card visual-main">
+                    <div class="visual-head">
+                        <span>AI Note Engine</span>
+                        <span class="live-dot">Live</span>
+                    </div>
+                    <div class="visual-lines">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <div class="visual-bubbles">
+                        <div class="msg user">Summarize the lecture and keep the formulas.</div>
+                        <div class="msg ai">Done. I extracted the core definitions, preserved the equations, and organized a revision-ready summary.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-feature-grid">
+            <article class="hero-feature">
+                <h3>Code & Math Support</h3>
+                <p>Syntax highlighting for 200+ languages and LaTeX math rendering for STEM subjects.</p>
+            </article>
+            <article class="hero-feature">
+                <h3>AI-Powered Tools</h3>
+                <p>Chat with notes, generate summaries, create flashcards, and extract key concepts with AI.</p>
+            </article>
+            <article class="hero-feature">
+                <h3>Citations & Organization</h3>
+                <p>Manage references in 5 academic styles, tag notes, search content, and track versions.</p>
+            </article>
+        </div>
+
+    </section>
+
+    <!-- Main Content -->
+    <div class="content-wrapper">
+        <div style="height:14px" id="ingest"></div>
+        
+        <!-- Main Action Cards -->
+        <section class="action-grid">
+            <div class="action-card">
+                <h3>Input Studio</h3>
+                <p>Add your source content in one place: upload files, paste URLs, capture camera photos, or generate notes with AI instruction.</p>
+
+                <div class="studio-stack">
+                    <div class="studio-pane">
+                        <h4>Unified Input</h4>
+                        <p>Upload PDF/Word/PPT/images, capture camera photos, add URLs, and optionally provide AI instruction in one single submit.</p>
+                        <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                            <div class="form-group">
+                                <label for="files">Upload PDF, Word, PowerPoint, Excel/CSV, text, or image file(s):</label>
+                                <div class="file-upload-area" id="dropZone">
+                                    <input type="file" name="files" id="files" accept=".pdf,.doc,.docx,.ppt,.pptx,.xlsx,.xls,.csv,.tsv,.txt,.md,.markdown,.log,.rtf,.png,.jpg,.jpeg,.bmp,.tif,.tiff,.webp" multiple style="display: none;">
+                                    <input type="file" id="cameraSingle" accept="image/*" capture="environment" style="display: none;">
+                                    <input type="file" id="cameraMultiple" accept="image/*" capture="environment" multiple style="display: none;">
+                                    <div class="upload-placeholder">
+                                        <div style="font-size: 48px; margin-bottom: 10px;">📁</div>
+                                        <p style="font-size: 16px; font-weight: 600; margin-bottom: 5px;">Drag & drop files here</p>
+                                        <p style="color: #999; font-size: 14px;">or <button type="button" class="btn-link" onclick="document.getElementById('files').click()">browse files</button></p>
+                                        <div class="camera-actions">
+                                            <button type="button" class="btn-camera" onclick="toggleCameraChoicePanel()">📷 Open Camera</button>
+                                        </div>
+                                        <div class="camera-choice-panel" id="cameraChoicePanel">
+                                            <button type="button" class="btn-camera" onclick="startCameraCapture('single')">Single Photo</button>
+                                            <button type="button" class="btn-camera" onclick="startCameraCapture('multiple')">Multiple Photos</button>
+                                        </div>
+                                        <p style="color: #999; font-size: 13px; margin-top: 10px;">Support: PDF, Word, PowerPoint, Images</p>
+                                    </div>
+                                </div>
+                                <div id="fileList" class="file-list"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="urls">Or Enter URL(s) (one per line):</label>
+                                <textarea name="urls" id="urls" placeholder="https://example.com/page1&#10;https://example.com/page2&#10;https://www.youtube.com/watch?v=VIDEO_ID"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="instruction">AI Instruction (optional)</label>
+                                <input type="text" id="instruction" name="instruction" placeholder="e.g., Create concise exam notes with key formulas and examples" />
+                            </div>
+                            <input type="hidden" id="noteModeInput" name="note_mode" value="generated" />
+                            <div class="submit-mode-row">
+                                <button class="btn-outline-purple submit-mode-btn" type="submit" id="scannedBtn" data-note-mode="scanned" title="Digital notes with minimal rewriting and original wording preserved.">Scanned Notes</button>
+                                <button class="btn-purple submit-mode-btn" type="submit" id="generatedBtn" data-note-mode="generated" title="AI-structured notes with clearer summaries and study-ready formatting.">Generated Notes</button>
+                            </div>
+                            <div class="mode-hints">
+                                <p class="mode-hint"><strong>Scanned:</strong> Preserve original wording with minimal rewriting.</p>
+                                <p class="mode-hint"><strong>Generated:</strong> Create AI-structured, study-ready notes.</p>
+                            </div>
+                            <div id="processingStatus" class="processing-status" style="display: none;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progressFill"></div>
+                                </div>
+                                <p id="processingText">Processing files, URLs, and instruction...</p>
+                            </div>
+                            {% if message %}
+                                <p style="color: #ef4444; font-weight:600; margin-top: 16px;">{{ message }}</p>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+
+                <div id="cameraModal" class="camera-modal" role="dialog" aria-modal="true" aria-label="Camera capture">
+                    <div class="camera-dialog" onclick="event.stopPropagation()">
+                        <div class="camera-head">
+                            <h4 class="camera-title" id="cameraTitle">Camera Capture</h4>
+                            <button type="button" class="camera-close" onclick="closeCameraModal()">Close</button>
+                        </div>
+                        <video id="cameraVideo" class="camera-preview" autoplay playsinline muted></video>
+                        <canvas id="cameraCanvas" style="display:none"></canvas>
+                        <div class="camera-toolbar">
+                            <button type="button" class="btn-camera" onclick="captureCameraFrame()">📸 Capture</button>
+                            <button type="button" class="btn-camera" id="cameraDoneBtn" onclick="closeCameraModal()">Done</button>
+                            <span class="camera-counter" id="cameraCounter">Captured: 0</span>
+                        </div>
+                        <p class="camera-note">Desktop webcam opens directly when allowed. If blocked or unavailable, file picker fallback is used.</p>
+                    </div>
+                </div>
+
+                <div class="action-footer"></div>
+            </div>
+
+            <div class="preview-card">
+                <h3>📋 What Happens Next?</h3>
+
+                <div class="mode-explain-panel mode-descriptions">
+                    <h4>Choose Output Mode</h4>
+                    <p class="mode-note"><strong>1. Scanned Notes:</strong> Converts your source material into clean digital notes with minimal rewriting. Best for preserving original wording from handwritten pages, printed documents, camera captures, URLs, and YouTube transcripts.</p>
+                    <p class="mode-note"><strong>2. Generated Notes:</strong> Creates polished, structured study notes using AI. Best for transforming source material into clearer summaries with organized headings, key points, and a study-ready format from files, camera captures, URLs, and YouTube content.</p>
+                </div>
+                
+                <div class="step-preview">
+                    <h4>🔍 Step 1: Content Extraction</h4>
+                    <p>We'll extract all text, images, diagrams, tables, and structure from your files</p>
+                </div>
+                
+                <div class="step-preview">
+                    <h4>📊 Step 2: Smart Recognition</h4>
+                    <p>AI detects and extracts diagrams, charts, flowcharts, and tables with proper formatting</p>
+                </div>
+                
+                <div class="step-preview">
+                    <h4>✅ Step 3: Select Content</h4>
+                    <p>Choose which sections to include in your notes - skip what you don't need!</p>
+                </div>
+                
+                <div class="step-preview">
+                    <h4>✨ Step 4: Enhance & Export</h4>
+                    <p>Add code highlighting, LaTeX, citations, and export as PDF</p>
+                </div>
+
+                <div class="content-selection-demo">
+                    <p style="font-size: 0.9rem; font-weight: 600; color: #000000; margin: 0 0 12px 0;">Content Selection Preview:</p>
+                    <div class="demo-item selected">
+                        <div class="demo-checkbox">✓</div>
+                        <span>Chapter 1: Introduction</span>
+                    </div>
+                    <div class="demo-item selected">
+                        <div class="demo-checkbox">✓</div>
+                        <span>Section 2.1: Key Concepts</span>
+                    </div>
+                    <div class="demo-item skipped">
+                        <div class="demo-checkbox">✗</div>
+                        <span>Advertisement Page</span>
+                    </div>
+                    <div class="demo-item selected">
+                        <div class="demo-checkbox">✓</div>
+                        <span>Chapter 3: Examples</span>
+                    </div>
+                    <p style="font-size: 0.8rem; color: #9ca3af; margin: 12px 0 0 0; font-style: italic;">Select only what matters - save time and focus on important content</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+
+        // OCR health probe
+        fetch('/health/ocr').then(r=>r.ok?r.json():null).then(j=>{
+            if(!j){return}
+            const noVersion = !j.tesseract_version
+            if(noVersion){ 
+                const b=document.getElementById('ocr-banner'); 
+                if(b){ b.style.display='inline-flex'; } 
+            }
+        }).catch(()=>{});
+
+        // ============ BATCH FILE PROCESSING ============
+        let selectedFiles = new DataTransfer();
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('files');
+        const cameraSingleInput = document.getElementById('cameraSingle');
+        const cameraMultipleInput = document.getElementById('cameraMultiple');
+        const fileList = document.getElementById('fileList');
+        const uploadForm = document.getElementById('uploadForm');
+        const scannedBtn = document.getElementById('scannedBtn');
+        const generatedBtn = document.getElementById('generatedBtn');
+        const submitButtons = Array.from(document.querySelectorAll('.submit-mode-btn'));
+        const noteModeInput = document.getElementById('noteModeInput');
+        const processingStatus = document.getElementById('processingStatus');
+        const progressFill = document.getElementById('progressFill');
+        const processingText = document.getElementById('processingText');
+        const cameraModal = document.getElementById('cameraModal');
+        const cameraVideo = document.getElementById('cameraVideo');
+        const cameraCanvas = document.getElementById('cameraCanvas');
+        const cameraCounter = document.getElementById('cameraCounter');
+        const cameraTitle = document.getElementById('cameraTitle');
+        const cameraChoicePanel = document.getElementById('cameraChoicePanel');
+
+        let cameraStream = null;
+        let cameraMode = 'single';
+        let capturedCount = 0;
+
+        window.toggleCameraChoicePanel = function() {
+            cameraChoicePanel.classList.toggle('active');
+        };
+
+        function addFilesToSelection(newFiles) {
+            const dt = new DataTransfer();
+
+            Array.from(selectedFiles.files).forEach(file => {
+                dt.items.add(file);
+            });
+
+            Array.from(newFiles || []).forEach(file => {
+                dt.items.add(file);
+            });
+
+            selectedFiles = dt;
+            fileInput.files = selectedFiles.files;
+            displayFiles();
+        }
+
+        async function startCameraCapture(mode) {
+            cameraChoicePanel.classList.remove('active');
+            cameraMode = mode === 'multiple' ? 'multiple' : 'single';
+            capturedCount = 0;
+            cameraCounter.textContent = 'Captured: 0';
+            cameraTitle.textContent = cameraMode === 'multiple' ? 'Capture Multiple Photos' : 'Capture Single Photo';
+
+            const supportsDirect = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext);
+            if (!supportsDirect) {
+                if (cameraMode === 'multiple') {
+                    cameraMultipleInput.click();
+                } else {
+                    cameraSingleInput.click();
+                }
+                return;
+            }
+
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+                cameraVideo.srcObject = cameraStream;
+                cameraModal.classList.add('active');
+            } catch (err) {
+                // Fallback to native picker/camera prompt when permission/device fails
+                if (cameraMode === 'multiple') {
+                    cameraMultipleInput.click();
+                } else {
+                    cameraSingleInput.click();
+                }
+            }
+        }
+
+        function stopCameraStream() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            if (cameraVideo) {
+                cameraVideo.srcObject = null;
+            }
+        }
+
+        window.closeCameraModal = function() {
+            cameraModal.classList.remove('active');
+            stopCameraStream();
+        };
+
+        window.captureCameraFrame = function() {
+            if (!cameraVideo || !cameraVideo.videoWidth || !cameraVideo.videoHeight) {
+                return;
+            }
+
+            cameraCanvas.width = cameraVideo.videoWidth;
+            cameraCanvas.height = cameraVideo.videoHeight;
+            const ctx = cameraCanvas.getContext('2d');
+            ctx.drawImage(cameraVideo, 0, 0, cameraCanvas.width, cameraCanvas.height);
+
+            cameraCanvas.toBlob((blob) => {
+                if (!blob) {
+                    return;
+                }
+                const ext = 'jpg';
+                const filename = `camera_${Date.now()}_${capturedCount + 1}.${ext}`;
+                const photoFile = new File([blob], filename, { type: 'image/jpeg' });
+                addFilesToSelection([photoFile]);
+                capturedCount += 1;
+                cameraCounter.textContent = `Captured: ${capturedCount}`;
+
+                if (cameraMode === 'single') {
+                    closeCameraModal();
+                }
+            }, 'image/jpeg', 0.92);
+        };
+
+        cameraModal.addEventListener('click', function(e) {
+            if (e.target === cameraModal) {
+                closeCameraModal();
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && cameraModal.classList.contains('active')) {
+                closeCameraModal();
+            }
+        });
+
+        window.addEventListener('beforeunload', stopCameraStream);
+
+        // File type icons
+        function getFileIcon(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const icons = {
+                'pdf': '📄',
+                'doc': '📝',
+                'docx': '📝',
+                'ppt': '📊',
+                'pptx': '📊',
+                'png': '🖼️',
+                'jpg': '🖼️',
+                'jpeg': '🖼️',
+                'bmp': '🖼️',
+                'tif': '🖼️',
+                'tiff': '🖼️',
+                'webp': '🖼️'
+            };
+            return icons[ext] || '📎';
+        }
+
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        // Display selected files
+        function displayFiles() {
+            fileList.innerHTML = '';
+            const files = Array.from(selectedFiles.files);
+            
+            if (files.length === 0) {
+                scannedBtn.textContent = 'Scanned Notes';
+                generatedBtn.textContent = 'Generated Notes';
+                return;
+            }
+
+            files.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <div class="file-info">
+                        <span class="file-icon">${getFileIcon(file.name)}</span>
+                        <div class="file-details">
+                            <div class="file-name">${file.name}</div>
+                            <div class="file-size">${formatFileSize(file.size)}</div>
+                        </div>
+                    </div>
+                    <button type="button" class="file-remove" onclick="removeFile(${index})" title="Remove file">&times;</button>
+                `;
+                fileList.appendChild(fileItem);
+            });
+
+            scannedBtn.textContent = `Scanned Notes (${files.length})`;
+            generatedBtn.textContent = `Generated Notes (${files.length})`;
+        }
+
+        // Remove file from selection
+        window.removeFile = function(index) {
+            const dt = new DataTransfer();
+            const files = Array.from(selectedFiles.files);
+            files.forEach((file, i) => {
+                if (i !== index) {
+                    dt.items.add(file);
+                }
+            });
+            selectedFiles = dt;
+            fileInput.files = selectedFiles.files;
+            displayFiles();
+        };
+
+        // Handle file input change
+        fileInput.addEventListener('change', (e) => {
+            addFilesToSelection(e.target.files);
+        });
+
+        cameraSingleInput.addEventListener('change', (e) => {
+            addFilesToSelection(e.target.files);
+            cameraSingleInput.value = '';
+        });
+
+        cameraMultipleInput.addEventListener('change', (e) => {
+            addFilesToSelection(e.target.files);
+            cameraMultipleInput.value = '';
+        });
+
+        // Drag and drop handlers
+        dropZone.addEventListener('click', (e) => {
+            // Don't trigger if clicking the browse button
+            if (e.target.classList.contains('btn-link') || e.target.classList.contains('btn-camera')) {
+                return;
+            }
+            fileInput.click();
+        });
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.remove('drag-over');
+
+            addFilesToSelection(e.dataTransfer.files);
+        });
+
+        // Form submission with progress
+        uploadForm.addEventListener('submit', (e) => {
+            const files = fileInput.files;
+            const urls = document.getElementById('urls').value.trim();
+            const instruction = (document.getElementById('instruction')?.value || '').trim();
+            const selectedMode = (e.submitter && e.submitter.dataset && e.submitter.dataset.noteMode === 'scanned') ? 'scanned' : 'generated';
+            if (noteModeInput) {
+                noteModeInput.value = selectedMode;
+            }
+            const modeLabel = selectedMode === 'scanned' ? 'scanned notes' : 'generated notes';
+            
+            if (files.length === 0 && !urls && !instruction) {
+                e.preventDefault();
+                alert('Please upload files, enter URLs, or provide an AI instruction');
+                return;
+            }
+
+            // Show processing status
+            submitButtons.forEach((btn) => { btn.disabled = true; });
+            processingStatus.style.display = 'block';
+            processingText.textContent = `Preparing ${modeLabel}...`;
+            
+            const totalItems = Math.max(1, files.length + (urls ? urls.split('\n').filter(x => x.trim()).length : 0) + (instruction ? 1 : 0));
+            let processed = 0;
+
+            // Simulate progress (since actual progress is server-side)
+            const progressInterval = setInterval(() => {
+                processed += 1;
+                const progress = Math.min((processed / totalItems) * 100, 90);
+                progressFill.style.width = progress + '%';
+                processingText.textContent = `Processing ${modeLabel}: ${processed} of ${totalItems} items...`;
+                
+                if (processed >= totalItems) {
+                    clearInterval(progressInterval);
+                    processingText.textContent = `Finalizing ${modeLabel}...`;
+                }
+            }, 800);
+        });
+    </script>
+    
+    <!-- AI Bot Widget -->
+    {% include 'ai_bot_widget.html' %}
+</body>
+</html>

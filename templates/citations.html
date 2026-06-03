@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citation Manager - Notexia</title>
+    
+    <!-- Performance optimizations -->
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --purple-primary: #000000;
+            --purple-secondary: #434343;
+            --app-gradient: linear-gradient(135deg, #000000 0%, #434343 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #434343 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .header h1 .emoji {
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+        }
+        
+        .header h1 .text {
+            background: var(--app-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: var(--app-gradient);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-outline {
+            background: white;
+            color: var(--purple-primary);
+            border: 2px solid var(--purple-primary);
+        }
+        
+        .btn-outline:hover {
+            background: var(--purple-primary);
+            color: white;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+        }
+        
+        .citations-list {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .citations-list h2 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .citation-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--purple-primary);
+        }
+        
+        .citation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .citation-type {
+            background: var(--app-gradient);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .citation-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .citation-actions button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .btn-copy {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .citation-content {
+            color: #333;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        
+        .citation-formatted {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+        
+        .add-citation-form {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 20px;
+        }
+        
+        .add-citation-form h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--purple-primary);
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        
+        .authors-input {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .authors-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        
+        .author-tag {
+            background: var(--app-gradient);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .author-tag button {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+        }
+        
+        .style-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .style-btn {
+            flex: 1;
+            padding: 8px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        
+        .style-btn.active {
+            background: var(--app-gradient);
+            color: white;
+            border-color: var(--purple-primary);
+        }
+        
+        .export-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .export-section h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+        }
+        
+        .export-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .empty-state svg {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .add-citation-form {
+                position: static;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-global.css') }}" />
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><span class="emoji">📚</span><span class="text">Citation Manager</span></h1>
+            <p>Automatically format references in APA, MLA, Chicago, IEEE, and Harvard styles</p>
+            <div class="nav-buttons">
+                <a href="/review/{{ content_id }}" class="btn btn-outline">← Back to Notes</a>
+                <a href="/organize" class="btn btn-outline">📋 Organize</a>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="citations-list">
+                <h2>Your Citations ({{ citations|length }})</h2>
+                
+                <div class="style-selector">
+                    <button class="style-btn active" data-style="apa">APA</button>
+                    <button class="style-btn" data-style="mla">MLA</button>
+                    <button class="style-btn" data-style="chicago">Chicago</button>
+                    <button class="style-btn" data-style="ieee">IEEE</button>
+                    <button class="style-btn" data-style="harvard">Harvard</button>
+                </div>
+                
+                <div id="citationsList">
+                    {% if citations %}
+                        {% for citation in citations %}
+                        <div class="citation-item" data-citation-id="{{ citation.id }}">
+                            <div class="citation-header">
+                                <span class="citation-type">{{ citation.type|upper }}</span>
+                                <div class="citation-actions">
+                                    <button class="btn-copy" onclick="copyCitation('{{ citation.id }}')">📋 Copy</button>
+                                    <button class="btn-delete" onclick="deleteCitation('{{ citation.id }}')">🗑️</button>
+                                </div>
+                            </div>
+                            <div class="citation-content">
+                                <strong>{{ citation.authors|join(', ') if citation.authors else 'Unknown Author' }}</strong>
+                                ({{ citation.year }})
+                                <br>
+                                <em>{{ citation.title }}</em>
+                            </div>
+                            <div class="citation-formatted" id="formatted-{{ citation.id }}">
+                                Loading...
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                            <h3>No citations yet</h3>
+                            <p>Add your first citation using the form on the right</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                {% if citations %}
+                <div class="export-section">
+                    <h3>📤 Export All Citations</h3>
+                    <div class="export-buttons">
+                        <button class="btn btn-primary" onclick="exportCitations('text')">Export as Text</button>
+                        <button class="btn btn-outline" onclick="exportCitations('bibtex')">Export as BibTeX</button>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="add-citation-form">
+                <h2>➕ Add Citation</h2>
+                <form id="citationForm">
+                    <div class="form-group">
+                        <label>Citation Type</label>
+                        <select id="citationType" onchange="updateFormFields()">
+                            <option value="book">Book</option>
+                            <option value="journal">Journal Article</option>
+                            <option value="website">Website</option>
+                            <option value="conference">Conference Paper</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Authors</label>
+                        <div class="authors-input">
+                            <input type="text" id="authorInput" placeholder="Enter author name">
+                            <button type="button" class="btn btn-primary" onclick="addAuthor()">+</button>
+                        </div>
+                        <div class="authors-list" id="authorsList"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="title" placeholder="Title of work" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Year</label>
+                        <input type="text" id="year" placeholder="2024" value="2024">
+                    </div>
+                    
+                    <!-- Book-specific fields -->
+                    <div class="form-group" id="publisherField">
+                        <label>Publisher</label>
+                        <input type="text" id="publisher" placeholder="Publisher name">
+                    </div>
+                    
+                    <div class="form-group" id="cityField">
+                        <label>City</label>
+                        <input type="text" id="city" placeholder="City">
+                    </div>
+                    
+                    <!-- Journal-specific fields -->
+                    <div class="form-group" id="journalField" style="display:none;">
+                        <label>Journal Name</label>
+                        <input type="text" id="journal" placeholder="Journal name">
+                    </div>
+                    
+                    <div class="form-group" id="volumeField" style="display:none;">
+                        <label>Volume/Issue/Pages</label>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px;">
+                            <input type="text" id="volume" placeholder="Vol">
+                            <input type="text" id="issue" placeholder="Issue">
+                            <input type="text" id="pages" placeholder="Pages">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" id="doiField" style="display:none;">
+                        <label>DOI</label>
+                        <input type="text" id="doi" placeholder="10.1234/example">
+                    </div>
+                    
+                    <!-- Website-specific fields -->
+                    <div class="form-group" id="urlField" style="display:none;">
+                        <label>URL</label>
+                        <input type="text" id="url" placeholder="https://example.com">
+                    </div>
+                    
+                    <div class="form-group" id="siteNameField" style="display:none;">
+                        <label>Website Name</label>
+                        <input type="text" id="siteName" placeholder="Website name">
+                    </div>
+                    
+                    <div class="form-group" id="accessDateField" style="display:none;">
+                        <label>Access Date</label>
+                        <input type="text" id="accessDate" placeholder="January 1, 2024">
+                    </div>
+                    
+                    <!-- Conference-specific fields -->
+                    <div class="form-group" id="conferenceField" style="display:none;">
+                        <label>Conference Name</label>
+                        <input type="text" id="conference" placeholder="Conference name">
+                    </div>
+                    
+                    <div class="form-group" id="locationField" style="display:none;">
+                        <label>Location</label>
+                        <input type="text" id="location" placeholder="City, Country">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Add Citation</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const contentId = '{{ content_id }}';
+        let currentStyle = 'apa';
+        let authors = [];
+        
+        // Update form fields based on citation type
+        function updateFormFields() {
+            const type = document.getElementById('citationType').value;
+            
+            // Hide all optional fields
+            document.getElementById('publisherField').style.display = 'none';
+            document.getElementById('cityField').style.display = 'none';
+            document.getElementById('journalField').style.display = 'none';
+            document.getElementById('volumeField').style.display = 'none';
+            document.getElementById('doiField').style.display = 'none';
+            document.getElementById('urlField').style.display = 'none';
+            document.getElementById('siteNameField').style.display = 'none';
+            document.getElementById('accessDateField').style.display = 'none';
+            document.getElementById('conferenceField').style.display = 'none';
+            document.getElementById('locationField').style.display = 'none';
+            
+            // Show relevant fields
+            if (type === 'book') {
+                document.getElementById('publisherField').style.display = 'block';
+                document.getElementById('cityField').style.display = 'block';
+            } else if (type === 'journal') {
+                document.getElementById('journalField').style.display = 'block';
+                document.getElementById('volumeField').style.display = 'block';
+                document.getElementById('doiField').style.display = 'block';
+            } else if (type === 'website') {
+                document.getElementById('urlField').style.display = 'block';
+                document.getElementById('siteNameField').style.display = 'block';
+                document.getElementById('accessDateField').style.display = 'block';
+            } else if (type === 'conference') {
+                document.getElementById('conferenceField').style.display = 'block';
+                document.getElementById('locationField').style.display = 'block';
+                document.getElementById('volumeField').style.display = 'block';
+            }
+        }
+        
+        // Add author to list
+        function addAuthor() {
+            const input = document.getElementById('authorInput');
+            const name = input.value.trim();
+            
+            if (name && !authors.includes(name)) {
+                authors.push(name);
+                updateAuthorsList();
+                input.value = '';
+            }
+        }
+        
+        function removeAuthor(name) {
+            authors = authors.filter(a => a !== name);
+            updateAuthorsList();
+        }
+        
+        function updateAuthorsList() {
+            const list = document.getElementById('authorsList');
+            list.innerHTML = authors.map(author => 
+                `<span class="author-tag">${author}<button onclick="removeAuthor('${author}')">×</button></span>`
+            ).join('');
+        }
+        
+        // Handle form submission
+        document.getElementById('citationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const citationData = {
+                type: document.getElementById('citationType').value,
+                authors: authors,
+                title: document.getElementById('title').value,
+                year: document.getElementById('year').value,
+                publisher: document.getElementById('publisher').value,
+                city: document.getElementById('city').value,
+                journal: document.getElementById('journal').value,
+                volume: document.getElementById('volume').value,
+                issue: document.getElementById('issue').value,
+                pages: document.getElementById('pages').value,
+                doi: document.getElementById('doi').value,
+                url: document.getElementById('url').value,
+                site_name: document.getElementById('siteName').value,
+                access_date: document.getElementById('accessDate').value,
+                conference: document.getElementById('conference').value,
+                location: document.getElementById('location').value
+            };
+            
+            try {
+                const response = await fetch('/citations/add', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({content_id: contentId, citation: citationData})
+                });
+                
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert('Error adding citation');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error adding citation');
+            }
+        });
+        
+        // Style selector
+        document.querySelectorAll('.style-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentStyle = this.dataset.style;
+                refreshAllCitations();
+            });
+        });
+        
+        // Refresh all citations with current style
+        async function refreshAllCitations() {
+            const citations = {{ citations|tojson }};
+            
+            for (const citation of citations) {
+                try {
+                    const response = await fetch('/citations/format', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({citation: citation, style: currentStyle})
+                    });
+                    
+                    const data = await response.json();
+                    if (data.success) {
+                        document.getElementById(`formatted-${citation.id}`).innerHTML = data.formatted;
+                    }
+                } catch (error) {
+                    console.error('Error formatting citation:', error);
+                }
+            }
+        }
+        
+        // Copy citation to clipboard
+        async function copyCitation(citationId) {
+            const element = document.getElementById(`formatted-${citationId}`);
+            const text = element.innerText || element.textContent;
+            
+            try {
+                await navigator.clipboard.writeText(text);
+                alert('Citation copied to clipboard!');
+            } catch (error) {
+                console.error('Error copying:', error);
+            }
+        }
+        
+        // Delete citation
+        async function deleteCitation(citationId) {
+            if (!confirm('Delete this citation?')) return;
+            
+            try {
+                const response = await fetch('/citations/delete', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({content_id: contentId, citation_id: citationId})
+                });
+                
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert('Error deleting citation');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error deleting citation');
+            }
+        }
+        
+        // Export citations
+        async function exportCitations(format) {
+            try {
+                const response = await fetch('/citations/export', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({content_id: contentId, style: currentStyle, format: format})
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    // Download as file
+                    const blob = new Blob([data.content], {type: 'text/plain'});
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `citations_${currentStyle}.${format === 'bibtex' ? 'bib' : 'txt'}`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                } else {
+                    alert('Error exporting citations');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error exporting citations');
+            }
+        }
+        
+        // Initial load
+        updateFormFields();
+        refreshAllCitations();
+        
+        // Allow Enter key to add author
+        document.getElementById('authorInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addAuthor();
+            }
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/landing-global.js') }}" defer></script>
+    {% include 'ai_bot_widget.html' %}
+</body>
+</html>

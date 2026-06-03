@@ -1,0 +1,21 @@
+# Vercel ignore file
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+ENV/
+*.log
+.env
+.DS_Store
+flask_session/
+temp/
+uploads/
+output/
+*.sqlite
+*.db
+node_modules/
+.git/
+.vscode/

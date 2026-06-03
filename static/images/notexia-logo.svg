@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Notexia N logo">
+  <defs>
+    <linearGradient id="nGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0d478"/>
+      <stop offset="100%" stop-color="#d4b64a"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="80" height="80" rx="18" fill="#d4b64a" stroke="#b8922d"/>
+  <path d="M28 66V30h10l20 24V30h10v36H58L38 42v24z" fill="#111827"/>
+  <path d="M48 36l16 20h-8L40 36z" fill="url(#nGrad)" opacity="0.85"/>
+</svg>

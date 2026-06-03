@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translate Notes - Notexia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #434343 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #000000;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .translation-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .language-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .language-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .language-card:hover {
+            border-color: #000000;
+            background: #f8f9ff;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .language-card.selected {
+            border-color: #000000;
+            background: linear-gradient(135deg, #000000 0%, #434343 100%);
+            color: white;
+        }
+
+        .language-flag {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .language-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #000000 0%, #434343 100%);
+            color: white;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #000000;
+            border: 2px solid #000000;
+            margin-top: 15px;
+        }
+
+        .btn-secondary:hover {
+            background: #000000;
+            color: white;
+        }
+
+        .processing {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            background: #f8f9ff;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .processing.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #000000;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .processing-text {
+            color: #000000;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .info-box {
+            background: #e8eaf6;
+            border-left: 4px solid #000000;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .info-box p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .success-message {
+            display: none;
+            background: #d1fae5;
+            border-left: 4px solid #10b981;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .success-message.active {
+            display: block;
+        }
+
+        .success-message h3 {
+            color: #065f46;
+            margin-bottom: 10px;
+        }
+
+        .success-message p {
+            color: #047857;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .language-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-global.css') }}" />
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 Translate Notes</h1>
+            <p class="subtitle">{{ title }}</p>
+        </div>
+
+        <div class="translation-card">
+            <div class="info-box">
+                <p>📚 Select a target language to translate your notes. The translation preserves the structure while converting all text content to your chosen language.</p>
+            </div>
+
+            <h2 class="section-title">Select Target Language</h2>
+            
+            <div class="language-grid">
+                <div class="language-card" data-lang="es" data-name="Spanish">
+                    <div class="language-flag">🇪🇸</div>
+                    <div class="language-name">Spanish</div>
+                </div>
+                <div class="language-card" data-lang="fr" data-name="French">
+                    <div class="language-flag">🇫🇷</div>
+                    <div class="language-name">French</div>
+                </div>
+                <div class="language-card" data-lang="de" data-name="German">
+                    <div class="language-flag">🇩🇪</div>
+                    <div class="language-name">German</div>
+                </div>
+                <div class="language-card" data-lang="it" data-name="Italian">
+                    <div class="language-flag">🇮🇹</div>
+                    <div class="language-name">Italian</div>
+                </div>
+                <div class="language-card" data-lang="pt" data-name="Portuguese">
+                    <div class="language-flag">🇵🇹</div>
+                    <div class="language-name">Portuguese</div>
+                </div>
+                <div class="language-card" data-lang="zh-CN" data-name="Chinese">
+                    <div class="language-flag">🇨🇳</div>
+                    <div class="language-name">Chinese</div>
+                </div>
+                <div class="language-card" data-lang="ja" data-name="Japanese">
+                    <div class="language-flag">🇯🇵</div>
+                    <div class="language-name">Japanese</div>
+                </div>
+                <div class="language-card" data-lang="ko" data-name="Korean">
+                    <div class="language-flag">🇰🇷</div>
+                    <div class="language-name">Korean</div>
+                </div>
+                <div class="language-card" data-lang="ar" data-name="Arabic">
+                    <div class="language-flag">🇸🇦</div>
+                    <div class="language-name">Arabic</div>
+                </div>
+                <div class="language-card" data-lang="ru" data-name="Russian">
+                    <div class="language-flag">🇷🇺</div>
+                    <div class="language-name">Russian</div>
+                </div>
+                <div class="language-card" data-lang="hi" data-name="Hindi">
+                    <div class="language-flag">🇮🇳</div>
+                    <div class="language-name">Hindi</div>
+                </div>
+                <div class="language-card" data-lang="nl" data-name="Dutch">
+                    <div class="language-flag">🇳🇱</div>
+                    <div class="language-name">Dutch</div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="translateBtn" disabled>
+                🌐 Translate Notes
+            </button>
+
+            <button class="btn btn-secondary" onclick="window.location.href='/review/{{ content_id }}'">
+                ← Back to Notes
+            </button>
+
+            <div class="processing" id="processingStatus">
+                <div class="spinner"></div>
+                <p class="processing-text">Translating your notes...</p>
+                <p style="color: #999; font-size: 14px; margin-top: 10px;">This may take a moment</p>
+            </div>
+
+            <div class="success-message" id="successMessage">
+                <h3>✅ Translation Complete!</h3>
+                <p>Your notes have been successfully translated.</p>
+                <button class="btn btn-primary" id="viewTranslatedBtn">
+                    View Translated Notes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const contentId = '{{ content_id }}';
+        let selectedLang = null;
+        let selectedLangName = null;
+        let translatedContentId = null;
+        let translatedReviewUrl = null;
+
+        // Language selection
+        document.querySelectorAll('.language-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.language-card').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedLang = this.dataset.lang;
+                selectedLangName = this.dataset.name;
+                document.getElementById('translateBtn').disabled = false;
+            });
+        });
+
+        // Translate button
+        document.getElementById('translateBtn').addEventListener('click', async function() {
+            if (!selectedLang) {
+                alert('Please select a target language');
+                return;
+            }
+
+            this.disabled = true;
+            document.getElementById('processingStatus').classList.add('active');
+
+            try {
+                const response = await fetch('/translate/process', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        content_id: contentId,
+                        target_lang: selectedLang,
+                        target_lang_name: selectedLangName
+                    })
+                });
+
+                const result = await response.json();
+
+                document.getElementById('processingStatus').classList.remove('active');
+
+                if (response.ok && result.success) {
+                    translatedContentId = result.new_content_id;
+                    translatedReviewUrl = result.review_url || null;
+                    document.getElementById('successMessage').classList.add('active');
+                } else {
+                    alert('Translation failed: ' + (result.error || 'Unknown error'));
+                    this.disabled = false;
+                }
+            } catch (error) {
+                document.getElementById('processingStatus').classList.remove('active');
+                alert('Translation failed: ' + error.message);
+                this.disabled = false;
+            }
+        });
+
+        // View translated notes
+        document.getElementById('viewTranslatedBtn').addEventListener('click', function() {
+            if (translatedReviewUrl) {
+                window.location.href = translatedReviewUrl;
+            } else if (translatedContentId) {
+                window.location.href = '/review/' + translatedContentId;
+            }
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/landing-global.js') }}" defer></script>
+    {% include 'ai_bot_widget.html' %}
+</body>
+</html>

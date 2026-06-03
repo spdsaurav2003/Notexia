@@ -1,0 +1,1 @@
+[{"title": "camera_1775547715966_1", "content": ["OCR failed. Please ensure Tesseract is installed OR set OCR_ENGINE=easyocr OR provide GOOGLE_API_KEY for cloud OCR.", "OCR not available: tesseract command not found in PATH", "Vision OCR not available: Google GenAI not configured"], "images": [], "subtopics": []}]

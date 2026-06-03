@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organize Notes - Notexia</title>
+    <!-- Prism.js for Syntax Highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <!-- KaTeX for LaTeX Math -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #434343 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            color: #000000;
+            font-size: 32px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #000000 0%, #434343 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #000000;
+            border: 2px solid #000000;
+        }
+
+        .btn-secondary:hover {
+            background: #000000;
+            color: white;
+        }
+
+        .search-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .search-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #000000;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tag {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-tag.active {
+            background: #000000;
+            color: white;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .note-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .note-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+
+        .favorite-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #ddd;
+            transition: color 0.3s ease;
+        }
+
+        .favorite-btn.active {
+            color: #ffc107;
+        }
+
+        .note-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .meta-icon {
+            font-size: 16px;
+        }
+
+        .note-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .tag {
+            padding: 4px 12px;
+            background: #e8eaf6;
+            color: #000000;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #000000;
+            color: white;
+        }
+
+        .empty-state {
+            background: white;
+            padding: 60px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .empty-state-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state-text {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .empty-state-subtext {
+            font-size: 16px;
+            color: #999;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #000000;
+        }
+
+        .tag-input-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            min-height: 48px;
+        }
+
+        .tag-input-container:focus-within {
+            border-color: #000000;
+        }
+
+        .tag-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            background: #e8eaf6;
+            color: #000000;
+            border-radius: 15px;
+            font-size: 14px;
+        }
+
+        .remove-tag {
+            background: none;
+            border: none;
+            color: #000000;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .tag-input-field {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            min-width: 100px;
+        }
+
+        .search-results {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .search-results.active {
+            display: block;
+        }
+
+        .result-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-item:hover {
+            background: #f5f5f5;
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .result-highlight {
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-global.css') }}" />
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Organize Your Notes</h1>
+            <p style="color: #6b7280; margin-top: 8px;">Tag, search, favorite, and manage all your study notes in one place</p>
+            <div class="header-actions">
+                <a href="/study_planner" class="btn btn-secondary">📅 Study Planner</a>
+            </div>
+        </div>
+
+        <div class="search-bar">
+            <div class="search-input-group">
+                <input type="text" class="search-input" id="searchInput" placeholder="Search notes by title, subject, tags, or content...">
+                <button class="btn btn-primary" onclick="performSearch()">🔍 Search</button>
+            </div>
+            <div class="filters">
+                <div class="filter-tag active" data-filter="all">All Notes</div>
+                <div class="filter-tag" data-filter="favorite">⭐ Favorites</div>
+                <div class="filter-tag" data-filter="recent">🕐 Recent</div>
+            </div>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+
+        <div class="content-grid" id="notesGrid">
+            {% if notes %}
+                {% for note in notes %}
+                <div class="note-card" data-id="{{ note.content_id }}" data-favorite="{{ note.favorite }}" data-subject="{{ note.subject }}">
+                    <div class="note-header">
+                        <div class="note-title">{{ note.title }}</div>
+                        <button class="favorite-btn {% if note.favorite %}active{% endif %}" onclick="toggleFavorite('{{ note.content_id }}', this)">
+                            ★
+                        </button>
+                    </div>
+                    <div class="note-meta">
+                        <div class="meta-item">
+                            <span class="meta-icon">📂</span>
+                            <span>{{ note.subject }}</span>
+                        </div>
+                        {% if note.date %}
+                        <div class="meta-item">
+                            <span class="meta-icon">📅</span>
+                            <span>{{ note.date }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="meta-item">
+                            <span class="meta-icon">📝</span>
+                            <span>Version {{ note.version }}</span>
+                        </div>
+                    </div>
+                    {% if note.tags %}
+                    <div class="note-tags">
+                        {% for tag in note.tags %}
+                        <span class="tag">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="note-actions">
+                        <button class="action-btn" onclick="window.location.href='/review/{{ note.content_id }}'">
+                            📖 View
+                        </button>
+                        <button class="action-btn" onclick="editMetadata('{{ note.content_id }}')">
+                            ✏️ Edit
+                        </button>
+                        <button class="action-btn" onclick="viewVersions('{{ note.content_id }}')">
+                            🕐 Versions
+                        </button>
+                        <button class="action-btn" onclick="window.location.href='/translate/{{ note.content_id }}'">
+                            🌍 Translate
+                        </button>
+                        <button class="action-btn" onclick="window.location.href='/citations/{{ note.content_id }}'">
+                            📝 Citations
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state" style="grid-column: 1/-1;">
+                    <div class="empty-state-icon">📝</div>
+                    <div class="empty-state-text">No notes yet!</div>
+                    <div class="empty-state-subtext">Create your first set of notes to get started</div>
+                    <br>
+                    <a href="/" class="btn btn-primary">Create Notes</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Edit Metadata Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Note Details</h2>
+                <button class="close-modal" onclick="closeModal('editModal')">&times;</button>
+            </div>
+            <form id="metadataForm">
+                <input type="hidden" id="editContentId">
+                <div class="form-group">
+                    <label class="form-label">Title</label>
+                    <input type="text" class="form-input" id="editTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Subject/Course</label>
+                    <input type="text" class="form-input" id="editSubject">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" class="form-input" id="editDate">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tags</label>
+                    <div class="tag-input-container" id="tagContainer">
+                        <input type="text" class="tag-input-field" id="tagInput" placeholder="Type and press Enter">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-input" id="editDescription" rows="4"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Versions Modal -->
+    <div class="modal" id="versionsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Version History</h2>
+                <button class="close-modal" onclick="closeModal('versionsModal')">&times;</button>
+            </div>
+            <div id="versionsList"></div>
+            <button class="btn btn-secondary" style="width: 100%; margin-top: 20px;" onclick="saveNewVersion()">
+                💾 Save Current as New Version
+            </button>
+        </div>
+    </div>
+
+    {% include 'ai_bot_widget.html' %}
+
+    <script>
+        let currentTags = [];
+        let currentEditId = null;
+
+        // Filter notes
+        document.querySelectorAll('.filter-tag').forEach(tag => {
+            tag.addEventListener('click', function() {
+                document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filter = this.dataset.filter;
+                filterNotes(filter);
+            });
+        });
+
+        function filterNotes(filter) {
+            const cards = document.querySelectorAll('.note-card');
+            cards.forEach(card => {
+                if (filter === 'all') {
+                    card.style.display = 'block';
+                } else if (filter === 'favorite') {
+                    card.style.display = card.dataset.favorite === 'True' ? 'block' : 'none';
+                } else if (filter === 'recent') {
+                    // Show recent (for now, show all)
+                    card.style.display = 'block';
+                }
+            });
+        }
+
+        // Toggle favorite
+        async function toggleFavorite(contentId, btn) {
+            try {
+                const response = await fetch(`/organize/favorite/${contentId}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+                
+                const data = await response.json();
+                if (data.favorite) {
+                    btn.classList.add('active');
+                    btn.closest('.note-card').dataset.favorite = 'True';
+                } else {
+                    btn.classList.remove('active');
+                    btn.closest('.note-card').dataset.favorite = 'False';
+                }
+            } catch (error) {
+                console.error('Error toggling favorite:', error);
+            }
+        }
+
+        // Edit metadata
+        function editMetadata(contentId) {
+            currentEditId = contentId;
+            const card = document.querySelector(`[data-id="${contentId}"]`);
+            
+            document.getElementById('editContentId').value = contentId;
+            document.getElementById('editTitle').value = card.querySelector('.note-title').textContent;
+            document.getElementById('editSubject').value = card.dataset.subject;
+            
+            // Get existing tags
+            currentTags = [];
+            card.querySelectorAll('.tag').forEach(tag => {
+                currentTags.push(tag.textContent);
+            });
+            updateTagDisplay();
+            
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        // Tag input handling
+        document.getElementById('tagInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const value = this.value.trim();
+                if (value && !currentTags.includes(value)) {
+                    currentTags.push(value);
+                    updateTagDisplay();
+                    this.value = '';
+                }
+            }
+        });
+
+        function updateTagDisplay() {
+            const container = document.getElementById('tagContainer');
+            const input = document.getElementById('tagInput');
+            
+            container.querySelectorAll('.tag-item').forEach(el => el.remove());
+            
+            currentTags.forEach(tag => {
+                const tagEl = document.createElement('div');
+                tagEl.className = 'tag-item';
+                tagEl.innerHTML = `
+                    ${tag}
+                    <button class="remove-tag" onclick="removeTag('${tag}')">&times;</button>
+                `;
+                container.insertBefore(tagEl, input);
+            });
+        }
+
+        function removeTag(tag) {
+            currentTags = currentTags.filter(t => t !== tag);
+            updateTagDisplay();
+        }
+
+        // Save metadata
+        document.getElementById('metadataForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const data = {
+                content_id: document.getElementById('editContentId').value,
+                title: document.getElementById('editTitle').value,
+                subject: document.getElementById('editSubject').value,
+                date: document.getElementById('editDate').value,
+                tags: currentTags,
+                description: document.getElementById('editDescription').value
+            };
+            
+            try {
+                const response = await fetch('/organize/save_metadata', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    location.reload();
+                }
+            } catch (error) {
+                console.error('Error saving metadata:', error);
+            }
+        });
+
+        // Search functionality
+        async function performSearch() {
+            const query = document.getElementById('searchInput').value;
+            if (!query.trim()) return;
+            
+            try {
+                const response = await fetch(`/organize/search?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                
+                const resultsDiv = document.getElementById('searchResults');
+                if (data.results.length === 0) {
+                    resultsDiv.innerHTML = '<p style="color: #666; text-align: center;">No results found</p>';
+                } else {
+                    resultsDiv.innerHTML = data.results.map(result => `
+                        <div class="result-item" onclick="window.location.href='/review/${result.content_id}'">
+                            <div class="result-title">${result.title}</div>
+                            <div class="result-highlight">${result.highlight}</div>
+                        </div>
+                    `).join('');
+                }
+                resultsDiv.classList.add('active');
+            } catch (error) {
+                console.error('Search error:', error);
+            }
+        }
+
+        // Enter key for search
+        document.getElementById('searchInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        // View versions
+        async function viewVersions(contentId) {
+            currentEditId = contentId;
+            try {
+                const response = await fetch(`/organize/versions/${contentId}`);
+                const data = await response.json();
+                
+                const versionsDiv = document.getElementById('versionsList');
+                if (data.versions.length === 0) {
+                    versionsDiv.innerHTML = '<p style="color: #666; text-align: center;">No version history yet</p>';
+                } else {
+                    versionsDiv.innerHTML = data.versions.map(version => `
+                        <div style="padding: 15px; border-bottom: 1px solid #eee;">
+                            <div style="font-weight: 600;">${version.name}</div>
+                            <div style="color: #666; font-size: 14px; margin: 5px 0;">${version.date}</div>
+                            <button class="btn btn-secondary" style="margin-top: 10px;" onclick="restoreVersion('${version.id}')">
+                                Restore This Version
+                            </button>
+                        </div>
+                    `).join('');
+                }
+                
+                document.getElementById('versionsModal').classList.add('active');
+            } catch (error) {
+                console.error('Error loading versions:', error);
+            }
+        }
+
+        async function restoreVersion(versionId) {
+            if (!confirm('Are you sure you want to restore this version? Current changes will be saved as a new version.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/organize/restore_version', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        content_id: currentEditId,
+                        version_id: versionId
+                    })
+                });
+                
+                if (response.ok) {
+                    location.reload();
+                }
+            } catch (error) {
+                console.error('Error restoring version:', error);
+            }
+        }
+
+        async function saveNewVersion() {
+            const name = prompt('Enter a name for this version:');
+            if (!name) return;
+            
+            try {
+                const response = await fetch('/organize/save_version', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        content_id: currentEditId,
+                        name: name
+                    })
+                });
+                
+                if (response.ok) {
+                    viewVersions(currentEditId);
+                }
+            } catch (error) {
+                console.error('Error saving version:', error);
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+    </script>
+    
+    <!-- KaTeX for LaTeX Math -->
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+    
+    <!-- Prism.js for Syntax Highlighting -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/normalize-whitespace/prism-normalize-whitespace.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/toolbar/prism-toolbar.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+    <script>
+        Prism.plugins.autoloader.languages_path = 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/';
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('pre code').forEach(function(block) {
+                if (!block.className.includes('language-')) {
+                    const text = block.textContent;
+                    let lang = 'javascript';
+                    
+                    if (text.includes('def ') || text.includes('import ') || text.includes('print(')) lang = 'python';
+                    else if (text.includes('function ') || text.includes('const ') || text.includes('let ')) lang = 'javascript';
+                    else if (text.includes('public class') || text.includes('System.out')) lang = 'java';
+                    else if (text.includes('#include') || text.includes('std::')) lang = 'cpp';
+                    else if (text.includes('<?php')) lang = 'php';
+                    else if (text.includes('<html>') || text.includes('<div>')) lang = 'markup';
+                    else if (text.includes('SELECT ') || text.includes('FROM ')) lang = 'sql';
+                    
+                    block.className = 'language-' + lang;
+                }
+                block.parentElement.className = block.className;
+            });
+            Prism.highlightAll();
+            
+            // Render LaTeX math
+            setTimeout(function() {
+                if (typeof renderMathInElement !== 'undefined') {
+                    renderMathInElement(document.body, {
+                        delimiters: [
+                            {left: '\\[', right: '\\]', display: true},
+                            {left: '\\(', right: '\\)', display: false}
+                        ],
+                        throwOnError: false,
+                        trust: true
+                    });
+                }
+            }, 500);
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/landing-global.js') }}" defer></script>
+</body>
+</html>

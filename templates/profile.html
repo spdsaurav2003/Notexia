@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notexia - Profile</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --text: #111827;
+            --muted: #6b7280;
+            --line: #e5e7eb;
+            --ink: #000000;
+            --ink-soft: #1f2937;
+            --ok-bg: #dcfce7;
+            --ok-text: #166534;
+            --type-title: clamp(1.5rem, 2.8vw, 2rem);
+            --type-subtitle: 0.95rem;
+            --type-label: 0.9rem;
+            --type-body: 0.94rem;
+            --type-hint: 0.78rem;
+            --space-card: 24px;
+            --space-card-compact: 18px;
+            --space-grid: 14px;
+            --space-field-gap: 7px;
+            --space-field-pad: 12px;
+            --radius-card: 16px;
+            --radius-field: 12px;
+            --radius-input: 10px;
+            --field-py: 11px;
+            --field-px: 12px;
+            --shadow-soft: 0 14px 34px rgba(15, 23, 42, 0.10);
+            --shadow-strong: 0 24px 54px rgba(15, 23, 42, 0.16);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(circle at 8% 0%, rgba(212, 175, 55, 0.10), transparent 24%),
+                radial-gradient(circle at 92% 8%, rgba(34, 163, 255, 0.08), transparent 26%),
+                radial-gradient(circle at 20% 0%, #ffffff 0%, #f5f7fb 50%, #eef1f8 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .app-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(14px) saturate(150%);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .nav-container {
+            max-width: 1320px;
+            margin: 0 auto;
+            height: 72px;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .nav-brand {
+            text-decoration: none;
+            color: var(--ink);
+            font-size: 26px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            border: 1px solid var(--line);
+            background: #fff;
+            color: var(--ink-soft);
+            text-decoration: none;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+        }
+
+        .nav-actions .btn {
+            border-radius: 999px;
+            border: none;
+            color: #ffffff;
+            background: linear-gradient(135deg, #0f0f10 0%, #4b4b4d 100%);
+            padding: 10px 18px;
+            font-size: 0.96rem;
+            font-weight: 800;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+        }
+
+        .nav-actions .btn:hover {
+            filter: brightness(1.06);
+        }
+
+        .nav-actions .btn-outline {
+            color: #111827;
+            background: #ffffff;
+            border: 2px solid #111827;
+            box-shadow: none;
+        }
+
+        .user-chip {
+            padding: 9px 14px;
+            border-radius: 999px;
+            border: 1px solid #b7c4ff;
+            background: #dde5ff;
+            color: #312e81;
+            font-size: 0.82rem;
+            font-weight: 800;
+            white-space: nowrap;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #000000 0%, #333333 100%);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 18px auto 30px;
+            padding: 0 24px;
+        }
+
+        .hero {
+            position: relative;
+            border-radius: 18px;
+            padding: 20px 22px;
+            margin-bottom: 12px;
+            color: #fff;
+            background: linear-gradient(125deg, #0f172a 0%, #1e293b 45%, #111827 100%);
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.28);
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            right: -80px;
+            top: -90px;
+            background: radial-gradient(circle, rgba(148, 163, 184, 0.42), rgba(148, 163, 184, 0));
+        }
+
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(203, 213, 225, 0.34);
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            padding: 6px 12px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(1.6rem, 2.5vw, 2rem);
+            letter-spacing: -0.02em;
+            font-weight: 900;
+            position: relative;
+            z-index: 1;
+            color: #fff;
+        }
+
+        .hero p {
+            margin: 8px 0 0;
+            max-width: 720px;
+            color: #cbd5e1;
+            line-height: 1.55;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-actions {
+            margin-top: 14px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-action {
+            text-decoration: none;
+            border-radius: 999px;
+            border: 1px solid rgba(203, 213, 225, 0.35);
+            padding: 8px 14px;
+            color: #f8fafc;
+            font-size: 0.8rem;
+            font-weight: 800;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-action:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .header {
+            margin-bottom: 12px;
+        }
+
+        /* Keep profile hero readable under global nx-shell overrides. */
+        body.profile-page.nx-unified-shell .hero .hero-kicker {
+            color: #e2e8f0 !important;
+        }
+
+        body.profile-page.nx-unified-shell .hero h1 {
+            color: #f8fafc !important;
+            -webkit-text-fill-color: #f8fafc !important;
+            text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+        }
+
+        body.profile-page.nx-unified-shell .hero p {
+            color: #dbe7ff !important;
+        }
+
+        body.profile-page.nx-unified-shell .hero .hero-action {
+            color: #f8fafc !important;
+            border-color: rgba(203, 213, 225, 0.45) !important;
+            background: rgba(255, 255, 255, 0.12) !important;
+        }
+
+        .title {
+            margin: 0;
+            font-size: var(--type-title);
+            font-weight: 900;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            margin: 10px 0 0;
+            color: var(--muted);
+            font-size: var(--type-subtitle);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(17, 24, 39, 0.08);
+            border-radius: 18px;
+            padding: var(--space-card);
+            box-shadow: var(--shadow-soft);
+            backdrop-filter: blur(8px);
+        }
+
+        .success {
+            margin: 0 0 16px;
+            border: 1px solid #86efac;
+            background: var(--ok-bg);
+            color: var(--ok-text);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .error {
+            margin: 0 0 16px;
+            border: 1px solid #fca5a5;
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .avatar-row {
+            margin-bottom: var(--space-grid);
+            padding: var(--space-field-pad);
+            border: 1px dashed #cbd5e1;
+            border-radius: var(--radius-field);
+            display: flex;
+            gap: var(--space-grid);
+            align-items: center;
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+
+        .avatar-preview {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            border: 2px solid #d1d5db;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .avatar-placeholder {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #111827 0%, #374151 100%);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .avatar-controls {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-field-gap);
+            width: 100%;
+        }
+
+        .avatar-controls input[type="file"] {
+            padding: var(--field-py) var(--field-px);
+            font-size: var(--type-body);
+            border: 1px solid #d1d5db;
+            border-radius: var(--radius-input);
+            background: #fff;
+        }
+
+        .avatar-controls input[type="file"]::file-selector-button {
+            margin-right: 10px;
+            border: 1px solid rgba(17, 24, 39, 0.2);
+            border-radius: 999px;
+            background: #111827;
+            color: #fff;
+            font-weight: 700;
+            padding: 6px 12px;
+            cursor: pointer;
+        }
+
+        .avatar-note {
+            margin: 0;
+            font-size: var(--type-hint);
+            color: #64748b;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-grid);
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-field-gap);
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .section-label {
+            grid-column: 1 / -1;
+            margin: 2px 0 -2px;
+            padding-top: 10px;
+            border-top: 1px dashed #dbe1ea;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #475569;
+        }
+
+        label {
+            font-size: var(--type-label);
+            font-weight: 700;
+            color: #374151;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: var(--radius-input);
+            padding: var(--field-py) var(--field-px);
+            font-family: inherit;
+            font-size: var(--type-body);
+            color: var(--text);
+            background: #fff;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #111827;
+            box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.12);
+        }
+
+        textarea {
+            min-height: 170px;
+            resize: vertical;
+        }
+
+        .actions {
+            margin-top: 22px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .actions .btn {
+            padding: 10px 18px;
+            font-size: 0.96rem;
+            border-radius: 999px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                height: 64px;
+                padding: 0 14px;
+            }
+
+            .nav-brand {
+                font-size: 22px;
+            }
+
+            .container {
+                margin-top: 20px;
+                padding: 0 14px;
+            }
+
+            .card {
+                padding: 18px;
+                border-radius: 14px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .avatar-row {
+                align-items: flex-start;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-global.css') }}" />
+</head>
+<body class="profile-page">
+    <nav class="app-nav">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                <span>📚</span>
+                <span>Notexia</span>
+            </a>
+            <div class="nav-actions">
+                {% if current_user_name %}
+                <span class="user-chip">Hi, {{ current_user_name }}</span>
+                {% endif %}
+                <a class="btn" href="/dashboard">Dashboard</a>
+                <a class="btn" href="/settings">Settings</a>
+                <a class="btn" href="/organize">📚 Organize</a>
+                <a class="btn" href="/tools">Tools</a>
+                <a class="btn btn-primary" href="/profile">Profile</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="hero">
+            <span class="hero-kicker">Identity</span>
+            <h1>Your Profile</h1>
+            <p>Apni academic identity, social links, aur learning goals update karo taaki dashboard aur note workflows personalized rahen.</p>
+            <div class="hero-actions">
+                <a class="hero-action" href="/settings">Open Settings</a>
+            </div>
+        </section>
+
+        <div class="header">
+            <h1 class="title">Your Profile</h1>
+            <p class="subtitle">Save your personal details for this browser session.</p>
+        </div>
+
+        <section class="card">
+            {% if saved %}
+            <p class="success">Profile updated successfully.</p>
+            {% endif %}
+
+            {% if error %}
+            <p class="error">{{ error }}</p>
+            {% endif %}
+
+            <form method="post" action="/profile" enctype="multipart/form-data">
+                <div class="avatar-row">
+                    {% if (profile or {}).get('avatar_url') %}
+                    <img class="avatar-preview" src="{{ (profile or {}).get('avatar_url') }}" alt="Profile photo" />
+                    {% else %}
+                    <div class="avatar-placeholder">{{ ((profile or {}).get('full_name', 'U')[:1] or 'U')|upper }}</div>
+                    {% endif %}
+
+                    <div class="avatar-controls">
+                        <label for="avatar">Profile photo</label>
+                        <input id="avatar" name="avatar" type="file" accept=".png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif" />
+                        <p class="avatar-note">PNG, JPG, JPEG, WEBP, GIF allowed.</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="section-label">Personal Details</div>
+                    <div class="field">
+                        <label for="full_name">Full name</label>
+                        <input id="full_name" name="full_name" type="text" maxlength="80" value="{{ (profile or {}).get('full_name', '') }}" placeholder="Jane Doe" />
+                    </div>
+
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <input id="email" name="email" type="email" maxlength="120" value="{{ (profile or {}).get('email', '') }}" placeholder="jane@example.com" />
+                    </div>
+
+                    <div class="field">
+                        <label for="phone">Phone</label>
+                        <input id="phone" name="phone" type="text" maxlength="25" value="{{ (profile or {}).get('phone', '') }}" placeholder="+91 98765 43210" />
+                    </div>
+
+                    <div class="field">
+                        <label for="date_of_birth">Date of Birth</label>
+                        <input id="date_of_birth" name="date_of_birth" type="date" value="{{ (profile or {}).get('date_of_birth', '') }}" />
+                    </div>
+
+                    <div class="field">
+                        <label for="city">City</label>
+                        <input id="city" name="city" type="text" maxlength="80" value="{{ (profile or {}).get('city', '') }}" placeholder="Delhi" />
+                    </div>
+
+                    <div class="field">
+                        <label for="country">Country</label>
+                        <input id="country" name="country" type="text" maxlength="80" value="{{ (profile or {}).get('country', '') }}" placeholder="India" />
+                    </div>
+
+                    <div class="section-label">Academic Details</div>
+
+                    <div class="field full">
+                        <label for="institution">Institution</label>
+                        <input id="institution" name="institution" type="text" maxlength="120" value="{{ (profile or {}).get('institution', '') }}" placeholder="University or school" />
+                    </div>
+
+                    <div class="field">
+                        <label for="course">Course / Program</label>
+                        <input id="course" name="course" type="text" maxlength="120" value="{{ (profile or {}).get('course', '') }}" placeholder="B.Tech Computer Science" />
+                    </div>
+
+                    <div class="field">
+                        <label for="year_level">Year / Level</label>
+                        <input id="year_level" name="year_level" type="text" maxlength="40" value="{{ (profile or {}).get('year_level', '') }}" placeholder="2nd Year" />
+                    </div>
+
+                    <div class="field full">
+                        <label for="interests">Interests</label>
+                        <input id="interests" name="interests" type="text" maxlength="250" value="{{ (profile or {}).get('interests', '') }}" placeholder="AI, Data Science, Web Development" />
+                    </div>
+
+                    <div class="field full">
+                        <label for="learning_goal">Learning Goal</label>
+                        <input id="learning_goal" name="learning_goal" type="text" maxlength="350" value="{{ (profile or {}).get('learning_goal', '') }}" placeholder="Prepare for placements and improve problem solving skills" />
+                    </div>
+
+                    <div class="section-label">Social Profiles</div>
+
+                    <div class="field">
+                        <label for="linkedin">LinkedIn</label>
+                        <input id="linkedin" name="linkedin" type="url" maxlength="200" value="{{ (profile or {}).get('linkedin', '') }}" placeholder="https://linkedin.com/in/username" />
+                    </div>
+
+                    <div class="field">
+                        <label for="github">GitHub</label>
+                        <input id="github" name="github" type="url" maxlength="200" value="{{ (profile or {}).get('github', '') }}" placeholder="https://github.com/username" />
+                    </div>
+
+                    <div class="field full">
+                        <label for="bio">Bio</label>
+                        <textarea id="bio" name="bio" maxlength="800" placeholder="A short profile about your study goals, interests, or program.">{{ (profile or {}).get('bio', '') }}</textarea>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-primary" type="submit">Save Profile</button>
+                </div>
+            </form>
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='js/landing-global.js') }}" defer></script>
+    {% include 'ai_bot_widget.html' %}
+</body>
+</html>

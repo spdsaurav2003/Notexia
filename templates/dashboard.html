@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notexia - Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-1: #f7f8fc;
+            --bg-2: #eef2ff;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --brand: #111111;
+            --brand-2: #434343;
+            --chip: #eef2ff;
+            --ok: #16a34a;
+            --type-title: clamp(1.5rem, 2.8vw, 2rem);
+            --type-subtitle: 0.95rem;
+            --type-label: 0.9rem;
+            --type-body: 0.94rem;
+            --type-hint: 0.78rem;
+            --space-card: 24px;
+            --space-card-compact: 18px;
+            --space-grid: 14px;
+            --space-field-gap: 7px;
+            --space-field-pad: 12px;
+            --radius-card: 16px;
+            --radius-field: 12px;
+            --radius-input: 10px;
+            --field-py: 11px;
+            --field-px: 12px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(1200px 500px at 15% -10%, #dbeafe 0%, transparent 70%),
+                radial-gradient(900px 400px at 95% 0%, #ede9fe 0%, transparent 65%),
+                linear-gradient(180deg, var(--bg-1), var(--bg-2));
+            min-height: 100vh;
+        }
+
+        .app-nav {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+            backdrop-filter: blur(16px) saturate(140%);
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .nav-wrap {
+            max-width: 1320px;
+            margin: 0 auto;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            gap: 12px;
+        }
+
+        .brand {
+            color: var(--brand);
+            text-decoration: none;
+            font-size: 1.6rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .user-chip {
+            padding: 9px 14px;
+            border-radius: 999px;
+            border: 1px solid #b7c4ff;
+            background: #dde5ff;
+            color: #1e1b4b;
+            font-size: 0.82rem;
+            font-weight: 800;
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn {
+            text-decoration: none;
+            border-radius: 15px;
+            border: none;
+            color: #ffffff;
+            background: linear-gradient(135deg, #0f0f10 0%, #4b4b4d 100%);
+            padding: 10px 18px;
+            font-size: 0.96rem;
+            font-weight: 800;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
+        }
+
+        .btn-outline {
+            color: #111827;
+            background: #ffffff;
+            border: 2px solid #111827;
+            box-shadow: none;
+        }
+
+        .btn-primary {
+            border: none;
+            color: #fff;
+            background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 16px auto 24px;
+            padding: 0 24px;
+        }
+
+        .hero {
+            background: linear-gradient(130deg, #0f172a 0%, #1e293b 35%, #111827 100%);
+            color: #fff;
+            border-radius: 20px;
+            padding: 22px 24px;
+            box-shadow: 0 24px 52px rgba(15, 23, 42, 0.30);
+            margin-bottom: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            right: -60px;
+            top: -90px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(148, 163, 184, 0.45), rgba(148, 163, 184, 0));
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+            letter-spacing: -0.02em;
+            color: #f8fafc !important;
+            text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+        }
+
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(203, 213, 225, 0.34);
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            padding: 6px 12px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .hero p {
+            margin: 10px 0 0;
+            color: #dbe7ff !important;
+            max-width: 700px;
+            line-height: 1.6;
+        }
+
+        .hero-actions {
+            margin-top: 16px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hero-action {
+            text-decoration: none;
+            border-radius: 999px;
+            border: 1px solid rgba(203, 213, 225, 0.35);
+            padding: 8px 14px;
+            color: #f8fafc;
+            font-size: 0.8rem;
+            font-weight: 800;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-action:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: var(--space-grid);
+            margin-bottom: 14px;
+        }
+
+        .stat-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.96) 100%);
+            border: 1px solid #dbe3f0;
+            border-radius: var(--radius-card);
+            padding: var(--space-card-compact);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12);
+        }
+
+        .stat-label {
+            margin: 0;
+            font-size: var(--type-label);
+            color: var(--muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .stat-value {
+            margin: 8px 0 4px;
+            font-size: 1.9rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            color: #0b1220;
+        }
+
+        .stat-note {
+            margin: 0;
+            color: #64748b;
+            font-size: var(--type-hint);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: var(--space-grid);
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #dbe3f0;
+            border-radius: var(--radius-card);
+            padding: 18px;
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.09);
+            backdrop-filter: blur(8px);
+        }
+
+        /* Keep dashboard hero readable under global nx-shell typography overrides. */
+        body.dashboard-page.nx-unified-shell .hero .hero-kicker {
+            color: #e2e8f0 !important;
+        }
+
+        body.dashboard-page.nx-unified-shell .hero h1 {
+            color: #f8fafc !important;
+            -webkit-text-fill-color: #f8fafc !important;
+        }
+
+        body.dashboard-page.nx-unified-shell .hero p {
+            color: #dbe7ff !important;
+        }
+
+        body.dashboard-page.nx-unified-shell .hero .hero-action {
+            color: #f8fafc !important;
+            border-color: rgba(203, 213, 225, 0.45) !important;
+            background: rgba(255, 255, 255, 0.12) !important;
+        }
+
+        .panel-title {
+            margin: 0 0 14px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .notes-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .note-item {
+            border: 1px solid #dbe3f0;
+            border-radius: var(--radius-field);
+            padding: 9px 10px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        }
+
+        .note-title {
+            margin: 0;
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .note-meta {
+            margin: 2px 0 0;
+            color: #64748b;
+            font-size: 0.82rem;
+        }
+
+        .tag-row {
+            margin-top: 4px;
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            background: var(--chip);
+            color: #3730a3;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        .note-actions {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .title-edit-form {
+            width: 100%;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin-top: 5px;
+        }
+
+        .title-edit-input {
+            flex: 1;
+            min-width: 140px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 5px 8px;
+            font-size: 0.78rem;
+            color: #1e293b;
+            background: #fff;
+        }
+
+        .title-edit-input:focus {
+            outline: none;
+            border-color: #111827;
+            box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1);
+        }
+
+        .mini {
+            text-decoration: none;
+            border: 1px solid #cbd5e1;
+            color: #1f2937;
+            border-radius: 9px;
+            padding: 4px 9px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            background: #fff;
+        }
+
+        .mini:hover {
+            border-color: #94a3b8;
+        }
+
+        .mini-danger {
+            border-color: #fca5a5;
+            color: #b91c1c;
+            background: #fff1f2;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .mini-danger:hover {
+            border-color: #ef4444;
+            background: #ffe4e6;
+        }
+
+        .kpi-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .kpi {
+            border: 1px solid #dbe3f0;
+            border-radius: 12px;
+            padding: 12px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        }
+
+        .kpi h4 {
+            margin: 0;
+            font-size: 0.82rem;
+            color: #64748b;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .kpi p {
+            margin: 6px 0 0;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        .profile-card {
+            border: 1px solid #dbe3f0;
+            border-radius: var(--radius-field);
+            padding: var(--space-field-pad);
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            margin-bottom: var(--space-grid);
+        }
+
+        .profile-top {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .profile-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #cbd5e1;
+            background: #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .profile-avatar-fallback {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            background: linear-gradient(135deg, #111827 0%, #374151 100%);
+            font-size: 1rem;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .profile-name {
+            margin: 0;
+            font-size: 0.96rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        .profile-sub {
+            margin: 4px 0 0;
+            color: #64748b;
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+
+        .profile-meta {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 6px;
+        }
+
+        .profile-meta li {
+            font-size: 0.8rem;
+            color: #334155;
+            line-height: 1.4;
+        }
+
+        .profile-links {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .profile-link {
+            text-decoration: none;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 5px 8px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            color: #1e293b;
+            background: #fff;
+        }
+
+        .profile-empty {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .empty {
+            margin: 0;
+            color: #64748b;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 14px;
+            background: #f8fafc;
+        }
+
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-wrap {
+                height: auto;
+                min-height: 68px;
+                padding: 10px 16px;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .nav-actions {
+                width: 100%;
+                gap: 8px;
+                justify-content: flex-start;
+            }
+
+            .nav-actions .btn {
+                padding: 9px 14px;
+                font-size: 0.88rem;
+            }
+
+            .container {
+                margin-top: 16px;
+                padding: 0 16px;
+            }
+
+            .hero {
+                padding: 20px;
+                border-radius: 16px;
+            }
+
+            .hero h1 {
+                font-size: 1.9rem;
+            }
+
+            .hero p {
+                font-size: 0.98rem;
+            }
+
+            .hero-actions {
+                gap: 8px;
+            }
+
+            .hero-action {
+                padding: 8px 12px;
+                font-size: 0.78rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                margin-bottom: 16px;
+            }
+
+            .stat-card {
+                padding: 14px;
+            }
+
+            .layout {
+                gap: 12px;
+            }
+
+            .panel {
+                padding: 16px;
+                border-radius: 14px;
+            }
+
+            .note-item {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                padding: 10px;
+            }
+
+            .title-edit-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .note-actions {
+                flex-direction: row;
+                justify-content: flex-start;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+
+            .kpi {
+                padding: 10px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-global.css') }}" />
+</head>
+<body class="dashboard-page">
+    <nav class="app-nav">
+        <div class="nav-wrap">
+            <a class="brand" href="/">
+                <span>📚</span>
+                <span>Notexia</span>
+            </a>
+            <div class="nav-actions">
+                {% if current_user_name %}
+                <span class="user-chip">Hi, {{ current_user_name }}</span>
+                {% endif %}
+                <a class="btn btn-primary" href="/dashboard">Dashboard</a>
+                <a class="btn" href="/settings">Settings</a>
+                <a class="btn" href="/organize">📚 Organize</a>
+                <a class="btn" href="/tools">Tools</a>
+                <a class="btn" href="/profile">Profile</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="hero">
+            <span class="hero-kicker">Command Center</span>
+            <h1>Study Dashboard</h1>
+            <p>Yahan aapko notes ka quick snapshot milta hai: total content, favorites, study progress, aur recent notes par fast actions.</p>
+            <div class="hero-actions">
+                <a class="hero-action" href="/settings">Adjust Settings</a>
+                <a class="hero-action" href="/profile">Update Profile</a>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            <article class="stat-card">
+                <p class="stat-label">Total Notes</p>
+                <p class="stat-value">{{ stats.total_notes }}</p>
+                <p class="stat-note">Saved note collections</p>
+            </article>
+            <article class="stat-card">
+                <p class="stat-label">Total Topics</p>
+                <p class="stat-value">{{ stats.total_topics }}</p>
+                <p class="stat-note">All extracted topics</p>
+            </article>
+            <article class="stat-card">
+                <p class="stat-label">Favorites</p>
+                <p class="stat-value">{{ stats.favorite_notes }}</p>
+                <p class="stat-note">Pinned important notes</p>
+            </article>
+            <article class="stat-card">
+                <p class="stat-label">Avg Tags / Note</p>
+                <p class="stat-value">{{ stats.avg_tags }}</p>
+                <p class="stat-note">Tagging depth</p>
+            </article>
+        </section>
+
+        <section class="layout">
+            <article class="panel">
+                <h2 class="panel-title">Recent Notes</h2>
+
+                {% if recent_notes %}
+                <div class="notes-list">
+                    {% for note in recent_notes %}
+                    <div class="note-item">
+                        <div>
+                            <h3 class="note-title">{{ note.title }}</h3>
+                            <p class="note-meta">{{ note.subject }} • {{ note.topic_count }} topics{% if note.date %} • {{ note.date }}{% endif %}{% if note.favorite %} • ★ Favorite{% endif %}</p>
+                            {% if note.tags %}
+                            <div class="tag-row">
+                                {% for tag in note.tags[:4] %}
+                                <span class="chip">{{ tag }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+
+                            <form class="title-edit-form" method="post" action="{{ url_for('dashboard_update_note_title') }}">
+                                <input type="hidden" name="content_id" value="{{ note.content_id }}" />
+                                <input class="title-edit-input" type="text" name="title" value="{{ note.title }}" maxlength="120" placeholder="Edit note title" />
+                                <button class="mini" type="submit">Save Title</button>
+                            </form>
+                        </div>
+                        <div class="note-actions">
+                            <a class="mini" href="/review/{{ note.content_id }}">Review</a>
+                            <a class="mini" href="/edit_notes/{{ note.content_id }}">Edit</a>
+                            <a class="mini" href="/citations/{{ note.content_id }}">Citations</a>
+                            <form method="post" action="{{ url_for('dashboard_delete_note') }}" onsubmit="return confirm('Yeh note delete karna hai?');">
+                                <input type="hidden" name="content_id" value="{{ note.content_id }}" />
+                                <button class="mini mini-danger" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="empty">Abhi tak koi notes available nahi hain. Start karne ke liye Create Notes page par files upload karein.</p>
+                {% endif %}
+            </article>
+
+            <aside class="panel">
+                <h2 class="panel-title">Public Profile</h2>
+                <div class="profile-card">
+                    {% if has_public_profile %}
+                    <div class="profile-top">
+                        {% if public_profile.avatar_url %}
+                        <img class="profile-avatar" src="{{ public_profile.avatar_url }}" alt="Profile avatar" />
+                        {% else %}
+                        <div class="profile-avatar-fallback">{{ (public_profile.full_name[:1] if public_profile.full_name else 'U')|upper }}</div>
+                        {% endif %}
+
+                        <div>
+                            <p class="profile-name">{{ public_profile.full_name or 'Notexia User' }}</p>
+                            <p class="profile-sub">{{ public_profile.course or 'Course not set' }}{% if public_profile.year_level %} • {{ public_profile.year_level }}{% endif %}</p>
+                        </div>
+                    </div>
+
+                    <ul class="profile-meta">
+                        {% if public_profile.institution %}<li><strong>Institution:</strong> {{ public_profile.institution }}</li>{% endif %}
+                        {% if public_profile.city or public_profile.country %}<li><strong>Location:</strong> {{ public_profile.city }}{% if public_profile.city and public_profile.country %}, {% endif %}{{ public_profile.country }}</li>{% endif %}
+                        {% if public_profile.interests %}<li><strong>Interests:</strong> {{ public_profile.interests }}</li>{% endif %}
+                        {% if public_profile.learning_goal %}<li><strong>Goal:</strong> {{ public_profile.learning_goal }}</li>{% endif %}
+                        {% if public_profile.bio %}<li><strong>Bio:</strong> {{ public_profile.bio }}</li>{% endif %}
+                    </ul>
+
+                    <div class="profile-links">
+                        {% if public_profile.linkedin %}<a class="profile-link" href="{{ public_profile.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{% endif %}
+                        {% if public_profile.github %}<a class="profile-link" href="{{ public_profile.github }}" target="_blank" rel="noopener noreferrer">GitHub</a>{% endif %}
+                        <a class="profile-link" href="/profile">Edit Profile</a>
+                    </div>
+                    {% else %}
+                    <p class="profile-empty">Aapka public profile card abhi empty hai. Profile page par details fill karke yahan show karein.</p>
+                    <div class="profile-links">
+                        <a class="profile-link" href="/profile">Create Profile</a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <h2 class="panel-title">Study Progress</h2>
+                <div class="kpi-list">
+                    <div class="kpi">
+                        <h4>Total Sessions</h4>
+                        <p>{{ stats.study_total }}</p>
+                    </div>
+                    <div class="kpi">
+                        <h4>Completed</h4>
+                        <p style="color: var(--ok);">{{ stats.study_completed }}</p>
+                    </div>
+                    <div class="kpi">
+                        <h4>Pending</h4>
+                        <p>{{ stats.study_pending }}</p>
+                    </div>
+                </div>
+                <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a class="btn" href="/study_planner">Open Planner</a>
+                    <a class="btn" href="/organize">Manage Notes</a>
+                </div>
+            </aside>
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='js/landing-global.js') }}" defer></script>
+    {% include 'ai_bot_widget.html' %}
+</body>
+</html>

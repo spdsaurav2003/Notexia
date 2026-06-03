@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced OCR Test - Notexia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #434343 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #000000;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .upload-area {
+            border: 3px dashed #e0e0e0;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #fafafa;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: #000000;
+            background: #f8f9ff;
+        }
+
+        .upload-area.drag-over {
+            border-color: #000000;
+            background: #e8eaf6;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn:hover {
+            border-color: #000000;
+            color: #000000;
+        }
+
+        .mode-btn.active {
+            background: #000000;
+            color: white;
+            border-color: #000000;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #000000 0%, #434343 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .result-area {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 200px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .result-text {
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .equation-box {
+            background: white;
+            border-left: 4px solid #000000;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+        }
+
+        .equation-label {
+            font-weight: 600;
+            color: #000000;
+            margin-bottom: 8px;
+        }
+
+        .equation-text {
+            font-family: 'Courier New', monospace;
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .status-high {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-low {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #000000;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #000000;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .method-info {
+            font-size: 13px;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 968px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-global.css') }}" />
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Advanced OCR Test</h1>
+            <p class="description">Test handwriting recognition and math equation detection with enhanced OCR</p>
+        </div>
+
+        <div class="content-grid">
+            <!-- Input Card -->
+            <div class="card">
+                <h2>Upload Image</h2>
+                
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="fileInput" accept="image/*">
+                    <div style="font-size: 48px; margin-bottom: 10px;">📸</div>
+                    <p style="font-size: 16px; font-weight: 600; margin-bottom: 5px;">Drag & drop image here</p>
+                    <p style="color: #999; font-size: 14px;">or <span style="color: #000000; cursor: pointer; text-decoration: underline;" onclick="document.getElementById('fileInput').click()">browse</span></p>
+                    <p style="color: #999; font-size: 13px; margin-top: 10px;">PNG, JPG, or other image formats</p>
+                </div>
+
+                <img id="previewImage" class="preview-image" alt="Preview">
+
+                <div class="mode-selector">
+                    <label style="width: 100%; color: #666; font-weight: 600; margin-bottom: 5px;">OCR Mode:</label>
+                    <button class="mode-btn active" data-mode="auto">🔄 Auto</button>
+                    <button class="mode-btn" data-mode="handwriting">✍️ Handwriting</button>
+                    <button class="mode-btn" data-mode="math">📐 Math</button>
+                    <button class="mode-btn" data-mode="mixed">📝 Mixed</button>
+                </div>
+
+                <button class="btn btn-primary" id="processBtn" disabled>Process Image</button>
+            </div>
+
+            <!-- Result Card -->
+            <div class="card">
+                <h2>Results</h2>
+                
+                <div id="resultContainer">
+                    <div style="text-align: center; color: #999; padding: 60px 20px;">
+                        <div style="font-size: 64px; margin-bottom: 15px;">📄</div>
+                        <p>Upload an image to see OCR results</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        let selectedMode = 'auto';
+
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewImage = document.getElementById('previewImage');
+        const processBtn = document.getElementById('processBtn');
+        const resultContainer = document.getElementById('resultContainer');
+
+        // Mode selection
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedMode = btn.dataset.mode;
+            });
+        });
+
+        // File selection
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        // Drag and drop
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            
+            if (e.dataTransfer.files.length > 0) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            selectedFile = file;
+            
+            // Show preview
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                previewImage.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+            
+            // Enable process button
+            processBtn.disabled = false;
+        }
+
+        // Process image
+        processBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            processBtn.disabled = true;
+            resultContainer.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>Processing with ${selectedMode} mode...</p>
+                </div>
+            `;
+
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+                formData.append('mode', selectedMode);
+
+                const response = await fetch('/ocr/advanced', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    displayResults(result);
+                } else {
+                    resultContainer.innerHTML = `
+                        <div style="color: #ef4444; text-align: center; padding: 40px;">
+                            <div style="font-size: 48px; margin-bottom: 10px;">❌</div>
+                            <p><strong>Error:</strong> ${result.error || 'OCR failed'}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultContainer.innerHTML = `
+                    <div style="color: #ef4444; text-align: center; padding: 40px;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">❌</div>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                processBtn.disabled = false;
+            }
+        });
+
+        function displayResults(result) {
+            let html = '';
+
+            // Confidence badge
+            const confidenceClass = `status-${result.confidence}`;
+            html += `<span class="status-badge ${confidenceClass}">Confidence: ${result.confidence}</span>`;
+            html += `<div class="method-info">Method: ${result.method}</div>`;
+
+            // Main text
+            if (result.text) {
+                html += `<div class="result-area"><div class="result-text">${escapeHtml(result.text)}</div></div>`;
+            }
+
+            // Equations (if detected)
+            if (result.equations) {
+                if (result.equations.inline && result.equations.inline.length > 0) {
+                    html += `<div class="equation-box">
+                        <div class="equation-label">Inline Math Equations (${result.equations.inline.length})</div>`;
+                    result.equations.inline.forEach(eq => {
+                        html += `<div class="equation-text">$${escapeHtml(eq)}$</div>`;
+                    });
+                    html += `</div>`;
+                }
+
+                if (result.equations.display && result.equations.display.length > 0) {
+                    html += `<div class="equation-box">
+                        <div class="equation-label">Display Math Equations (${result.equations.display.length})</div>`;
+                    result.equations.display.forEach(eq => {
+                        html += `<div class="equation-text">$$${escapeHtml(eq)}$$</div>`;
+                    });
+                    html += `</div>`;
+                }
+            }
+
+            resultContainer.innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/landing-global.js') }}" defer></script>
+    {% include 'ai_bot_widget.html' %}
+</body>
+</html>

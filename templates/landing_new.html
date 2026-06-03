@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notexia - Transform Lectures into Smart Notes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+    <style>
+        /* Landing Page Extensions - Building on app.css */
+        
+        /* Sticky Navigation */
+        .landing-nav {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .landing-nav.scrolled {
+            box-shadow: var(--shadow-md);
+        }
+        
+        body[data-theme="dark"] .landing-nav {
+            background: rgba(11, 18, 37, 0.98);
+        }
+        
+        .nav-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        
+        .nav-brand {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+            align-items: center;
+        }
+        
+        .nav-menu a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--brand-primary);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-menu a:hover::after {
+            width: 100%;
+        }
+        
+        .nav-menu a:hover {
+            color: var(--brand-primary);
+        }
+        
+        .nav-actions {
+            display: flex;
+            gap: 12px;
+        }
+        
+        /* Enhanced Hero */
+        .landing-hero {
+            background: linear-gradient(135deg, rgba(13,110,253,0.08) 0%, rgba(22,160,133,0.08) 100%);
+            border-radius: 18px;
+            padding: 4rem 2rem;
+            text-align: center;
+            margin: 2rem auto;
+            max-width: 1200px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .landing-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(13,110,253,0.06) 0%, transparent 70%);
+            animation: float 20s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-50px, 50px) rotate(180deg); }
+        }
+        
+        .landing-hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .landing-hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 0 0 1rem 0;
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 0.8s ease;
+            line-height: 1.2;
+        }
+        
+        .landing-hero p {
+            font-size: 1.2rem;
+            color: var(--muted-text);
+            margin: 0 0 2rem 0;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+        
+        .landing-hero-cta {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Section Spacing */
+        .landing-section {
+            max-width: 1200px;
+            margin: 4rem auto;
+            padding: 0 20px;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        
+        .section-header h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 0 0 0.75rem 0;
+            color: var(--text-color);
+        }
+        
+        .section-header p {
+            font-size: 1.1rem;
+            color: var(--muted-text);
+            margin: 0;
+        }
+        
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 0;
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
+            transition: height 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .feature-card:hover::before {
+            height: 100%;
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .feature-card h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 0 0 0.75rem 0;
+            color: var(--text-color);
+        }
+        
+        .feature-card p {
+            color: var(--muted-text);
+            margin: 0;
+            line-height: 1.6;
+        }
+        
+        /* How It Works */
+        .how-steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .step {
+            text-align: center;
+        }
+        
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin: 0 auto 1rem;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .step h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem 0;
+        }
+        
+        .step p {
+            color: var(--muted-text);
+            margin: 0;
+        }
+        
+        /* Testimonials */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        
+        .testimonial-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .testimonial-content {
+            font-style: italic;
+            color: var(--muted-text);
+            margin: 0 0 1.5rem 0;
+            line-height: 1.7;
+        }
+        
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        
+        .author-info h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0 0 0.25rem 0;
+        }
+        
+        .author-info p {
+            font-size: 0.9rem;
+            color: var(--muted-text);
+            margin: 0;
+        }
+        
+        /* CTA Banner */
+        .cta-banner {
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
+            color: white;
+            text-align: center;
+            padding: 3rem 2rem;
+            border-radius: 18px;
+            margin: 3rem auto;
+            max-width: 1200px;
+        }
+        
+        .cta-banner h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0 0 0.75rem 0;
+        }
+        
+        .cta-banner p {
+            font-size: 1.1rem;
+            margin: 0 0 1.5rem 0;
+            opacity: 0.95;
+        }
+        
+        .cta-banner .btn {
+            background: white;
+            color: var(--brand-primary);
+            font-weight: 700;
+        }
+        
+        .cta-banner .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        }
+        
+        /* Footer */
+        .landing-footer {
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 3rem 20px 1.5rem;
+            margin-top: 4rem;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .footer-section h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0 0 1rem 0;
+            color: var(--text-color);
+        }
+        
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .footer-section a {
+            color: var(--muted-text);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-section a:hover {
+            color: var(--brand-primary);
+        }
+        
+        .footer-bottom {
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--muted-text);
+            font-size: 0.9rem;
+        }
+        
+        /* Theme Toggle in Nav */
+        .theme-toggle {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1100px) {
+            .features-grid,
+            .how-steps,
+            .testimonials-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 700px) {
+            .landing-hero h1 {
+                font-size: 2rem;
+            }
+            .landing-hero p {
+                font-size: 1rem;
+            }
+            .nav-menu {
+                display: none;
+            }
+            .features-grid,
+            .how-steps,
+            .testimonials-grid,
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Smooth Scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-global.css') }}" />
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="landing-nav" id="navbar">
+        <div class="nav-wrapper">
+            <div class="nav-brand">📚 Notexia</div>
+            <ul class="nav-menu">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#testimonials">Testimonials</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="theme-toggle">
+                    <select id="themeSelect" class="select" title="Theme">
+                        <option value="default">Default</option>
+                        <option value="dark">Dark</option>
+                    </select>
+                </div>
+                <a href="#signin" class="btn btn-outline" style="border: 2px solid var(--brand-primary); padding: 8px 18px;">Sign In</a>
+                <a href="/app" class="btn btn-primary">Get Started</a>
+                <a href="/dashboard" class="btn btn-outline" style="border: 2px solid var(--brand-primary); padding: 8px 18px;">Dashboard</a>
+                <a href="/settings" class="btn btn-outline" style="border: 2px solid var(--brand-primary); padding: 8px 18px;">Settings</a>
+                <a href="/profile" class="btn btn-outline" style="border: 2px solid var(--brand-primary); padding: 8px 18px;">Profile</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div style="padding: 0 20px;">
+        <section class="landing-hero">
+            <div class="landing-hero-content">
+                <h1>Transform Lectures Into Smart, AI-Powered Notes</h1>
+                <p>Upload PDFs, images, videos or web pages. Let AI organize, enhance, and export beautiful notes—all in one place.</p>
+                <div class="landing-hero-cta">
+                    <a href="/app" class="btn btn-primary" style="font-size: 1.1rem; padding: 12px 28px;">Start Creating Notes</a>
+                    <a href="#features" class="btn btn-outline" style="border: 2px solid var(--brand-primary); font-size: 1.1rem; padding: 12px 28px; background: white; color: var(--brand-primary);">Learn More</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Features Section -->
+    <section class="landing-section" id="features">
+        <div class="section-header">
+            <h2>Powerful Features for Modern Learning</h2>
+            <p>Everything you need to transform lectures into actionable, organized notes</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <span class="feature-icon">📄</span>
+                <h3>Multi-Format Ingestion</h3>
+                <p>Upload PDFs, Word docs, PowerPoint, images, or paste web URLs and YouTube links. We handle it all seamlessly.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">✍️</span>
+                <h3>Handwriting Recognition</h3>
+                <p>Advanced OCR with EasyOCR detects handwritten notes from scanned images with high accuracy and confidence filtering.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🎥</span>
+                <h3>YouTube Transcripts</h3>
+                <p>Automatically extract captions and transcripts from educational videos in multiple languages with AI-powered cleanup.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🤖</span>
+                <h3>AI-Powered Editing</h3>
+                <p>Rewrite, refine, fix grammar, deduplicate content, and add relevant images using Google Gemini, OpenAI, or Anthropic.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">📦</span>
+                <h3>Smart Export Options</h3>
+                <p>Generate clean PDFs with Modern, Classic, or Minimal themes. Export to DOCX or PPTX for presentations.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">❓</span>
+                <h3>Quiz Generator</h3>
+                <p>Automatically create multiple-choice quizzes from your notes to test comprehension and retention.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">⚡</span>
+                <h3>Batch Processing</h3>
+                <p>Process multiple files or images at once with async queue processing powered by Redis and RQ.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🎨</span>
+                <h3>Custom Themes</h3>
+                <p>Choose between light and dark modes with multiple accent colors to personalize your workspace.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">💾</span>
+                <h3>Session Recovery</h3>
+                <p>Never lose your work. Automatic session backups let you restore previous sessions with one click.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="landing-section" id="how-it-works">
+        <div class="section-header">
+            <h2>How It Works</h2>
+            <p>Three simple steps to transform your lectures into polished notes</p>
+        </div>
+        <div class="how-steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Upload Content</h3>
+                <p>Drag and drop files, paste URLs, or use the AI assistant to generate notes from scratch.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>AI Enhancement</h3>
+                <p>Let AI organize, clean up grammar, add images, and structure your notes intelligently.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Export & Share</h3>
+                <p>Download beautiful PDFs, Word documents, or PowerPoint presentations ready for study or sharing.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="landing-section" id="testimonials">
+        <div class="section-header">
+            <h2>Loved by Students & Educators</h2>
+            <p>See what our users have to say about transforming their study workflow</p>
+        </div>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <p class="testimonial-content">"Notexia completely changed how I take notes. The handwriting recognition is spot-on, and the AI editing saves me hours every week!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">AS</div>
+                    <div class="author-info">
+                        <h4>Ananya Sharma</h4>
+                        <p>Medical Student, AIIMS</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <p class="testimonial-content">"The YouTube transcript feature is a game-changer. I can turn hour-long lectures into concise notes in minutes. Highly recommend!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">RK</div>
+                    <div class="author-info">
+                        <h4>Rohan Kumar</h4>
+                        <p>Engineering Student, IIT Delhi</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <p class="testimonial-content">"As a teacher, I use Notexia to create study materials for my students. The quiz generator and export options are fantastic!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">PG</div>
+                    <div class="author-info">
+                        <h4>Priya Gupta</h4>
+                        <p>High School Teacher, Delhi</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <div style="padding: 0 20px;">
+        <section class="cta-banner">
+            <h2>Ready to Transform Your Learning?</h2>
+            <p>Join thousands of students and educators using Notexia to create better notes faster.</p>
+            <a href="/app" class="btn">Get Started Free</a>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <div class="footer-content">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h3>Product</h3>
+                    <ul>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="/app">Try Now</a></li>
+                        <li><a href="/tools">Tools</a></li>
+                        <li><a href="#pricing">Pricing</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a href="#docs">Documentation</a></li>
+                        <li><a href="#tutorials">Tutorials</a></li>
+                        <li><a href="#blog">Blog</a></li>
+                        <li><a href="#support">Support</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Company</h3>
+                    <ul>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#careers">Careers</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                        <li><a href="#press">Press</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Legal</h3>
+                    <ul>
+                        <li><a href="#privacy">Privacy Policy</a></li>
+                        <li><a href="#terms">Terms of Service</a></li>
+                        <li><a href="#cookies">Cookie Policy</a></li>
+                        <li><a href="#security">Security</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Notexia. All rights reserved. Empowering learners with AI-powered note-taking.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Theme toggle - syncs with main app
+        const body = document.body;
+        const themeSel = document.getElementById('themeSelect');
+        
+        function applyTheme() {
+            body.setAttribute('data-theme', themeSel.value === 'dark' ? 'dark' : 'default');
+        }
+        
+        themeSel.addEventListener('change', applyTheme);
+        
+        // Initialize from saved preferences
+        try {
+            const savedTheme = localStorage.getItem('notexia-theme');
+            if (savedTheme) {
+                themeSel.value = savedTheme;
+            }
+        } catch(e) {}
+        
+        applyTheme();
+        
+        // Save theme preference
+        themeSel.addEventListener('change', () => {
+            try {
+                localStorage.setItem('notexia-theme', themeSel.value);
+            } catch(e) {}
+        });
+        
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        let lastScroll = 0;
+        
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            
+            if (currentScroll > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+            
+            lastScroll = currentScroll;
+        });
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href !== '#signin' && href !== '#pricing' && href !== '#docs' && href !== '#tutorials' && href !== '#blog' && href !== '#support' && href !== '#about' && href !== '#careers' && href !== '#contact' && href !== '#press' && href !== '#privacy' && href !== '#terms' && href !== '#cookies' && href !== '#security') {
+                    e.preventDefault();
+                    const target = document.querySelector(href);
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                }
+            });
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/landing-global.js') }}" defer></script>
+    {% include 'ai_bot_widget.html' %}
+</body>
+</html>

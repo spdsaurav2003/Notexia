@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Planner - Notexia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #434343 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            color: #000000;
+            font-size: 32px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #000000 0%, #434343 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #000000;
+            border: 2px solid #000000;
+        }
+
+        .btn-secondary:hover {
+            background: #000000;
+            color: white;
+        }
+
+        .content-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .calendar-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .calendar {
+            margin-top: 20px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-month {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: #f5f5f5;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #000000;
+            color: white;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            font-weight: 600;
+            color: #666;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #f0f0f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .calendar-day:hover {
+            border-color: #000000;
+            background: #f8f9ff;
+        }
+
+        .calendar-day.has-session {
+            background: #e8eaf6;
+            border-color: #000000;
+        }
+
+        .calendar-day.today {
+            background: #000000;
+            color: white;
+            font-weight: 600;
+        }
+
+        .day-number {
+            font-size: 16px;
+        }
+
+        .session-indicator {
+            width: 6px;
+            height: 6px;
+            background: #000000;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 5px;
+        }
+
+        .sessions-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .sessions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .session-card {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #000000;
+            transition: all 0.3s ease;
+        }
+
+        .session-card:hover {
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .session-card.completed {
+            opacity: 0.7;
+            border-left-color: #4caf50;
+        }
+
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .session-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .session-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .icon-btn:hover {
+            background: #000000;
+            color: white;
+        }
+
+        .session-meta {
+            display: flex;
+            gap: 20px;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .session-notes {
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #000000;
+        }
+
+        .time-duration-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 968px) {
+            .content-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-global.css') }}" />
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📅 Study Schedule Planner</h1>
+            <div class="header-actions">
+                <a href="/organize" class="btn btn-secondary">📚 Organize</a>
+                <a href="/" class="btn btn-primary">🏠 Home</a>
+            </div>
+        </div>
+
+        <div class="content-layout">
+            <!-- Calendar Section -->
+            <div class="calendar-section">
+                <div class="section-header">
+                    <h2 class="section-title">Calendar</h2>
+                </div>
+                <div class="calendar">
+                    <div class="calendar-header">
+                        <div class="calendar-month" id="currentMonth"></div>
+                        <div class="calendar-nav">
+                            <button class="nav-btn" onclick="changeMonth(-1)">◀</button>
+                            <button class="nav-btn" onclick="changeMonth(1)">▶</button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid">
+                        <div class="calendar-day-header">Sun</div>
+                        <div class="calendar-day-header">Mon</div>
+                        <div class="calendar-day-header">Tue</div>
+                        <div class="calendar-day-header">Wed</div>
+                        <div class="calendar-day-header">Thu</div>
+                        <div class="calendar-day-header">Fri</div>
+                        <div class="calendar-day-header">Sat</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sessions Section -->
+            <div class="sessions-section">
+                <div class="section-header">
+                    <h2 class="section-title">Upcoming Sessions</h2>
+                    <button class="btn btn-primary" onclick="openAddSessionModal()">+ Add Session</button>
+                </div>
+                <div class="sessions-list" id="sessionsList">
+                    {% if sessions %}
+                        {% for session in sessions %}
+                        <div class="session-card {% if session.completed %}completed{% endif %}" data-id="{{ session.id }}" data-date="{{ session.date }}">
+                            <div class="session-header">
+                                <div class="session-title">{{ session.title }}</div>
+                                <div class="session-actions">
+                                    {% if not session.completed %}
+                                    <button class="icon-btn" onclick="completeSession('{{ session.id }}')" title="Mark as complete">✓</button>
+                                    {% endif %}
+                                    <button class="icon-btn" onclick="deleteSession('{{ session.id }}')" title="Delete">🗑️</button>
+                                </div>
+                            </div>
+                            <div class="session-meta">
+                                <span>📅 {{ session.date }}</span>
+                                <span>🕐 {{ session.time }}</span>
+                                <span>⏱️ {{ session.duration }} min</span>
+                            </div>
+                            {% if session.notes %}
+                            <div class="session-notes">{{ session.notes }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📅</div>
+                            <div>No study sessions scheduled yet</div>
+                            <div style="font-size: 14px; margin-top: 5px;">Click "Add Session" to create your first study session</div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Session Modal -->
+    <div class="modal" id="addSessionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Schedule Study Session</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="sessionForm">
+                <div class="form-group">
+                    <label class="form-label">Session Title</label>
+                    <input type="text" class="form-input" id="sessionTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Related Notes</label>
+                    <select class="form-select" id="sessionContentId">
+                        <option value="">None (General Study)</option>
+                        {% for note in notes %}
+                        <option value="{{ note.content_id }}">{{ note.title }} - {{ note.subject }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" class="form-input" id="sessionDate" required>
+                </div>
+                <div class="time-duration-group">
+                    <div class="form-group">
+                        <label class="form-label">Time</label>
+                        <input type="time" class="form-input" id="sessionTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Duration (min)</label>
+                        <input type="number" class="form-input" id="sessionDuration" value="60" min="15" step="15">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-input" id="sessionNotes" rows="3" placeholder="Topics to cover, goals, etc."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Schedule Session</button>
+            </form>
+        </div>
+    </div>
+
+    {% include 'ai_bot_widget.html' %}
+
+    <script>
+        let currentDate = new Date();
+        let sessions = {{ sessions | tojson }};
+
+        // Initialize calendar
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            document.getElementById('currentMonth').textContent = 
+                currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+            
+            const grid = document.getElementById('calendarGrid');
+            // Keep headers, remove previous days
+            while (grid.children.length > 7) {
+                grid.removeChild(grid.lastChild);
+            }
+            
+            // Empty cells before first day
+            for (let i = 0; i < firstDay; i++) {
+                const emptyDay = document.createElement('div');
+                grid.appendChild(emptyDay);
+            }
+            
+            // Days of month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayEl = document.createElement('div');
+                dayEl.className = 'calendar-day';
+                
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                
+                // Check if today
+                if (year === today.getFullYear() && month === today.getMonth() && day === today.getDate()) {
+                    dayEl.classList.add('today');
+                }
+                
+                // Check if has session
+                const hasSessions = sessions.some(s => s.date === dateStr);
+                if (hasSessions) {
+                    dayEl.classList.add('has-session');
+                    const indicator = document.createElement('div');
+                    indicator.className = 'session-indicator';
+                    dayEl.appendChild(indicator);
+                }
+                
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'day-number';
+                dayNumber.textContent = day;
+                dayEl.insertBefore(dayNumber, dayEl.firstChild);
+                
+                dayEl.onclick = () => filterSessionsByDate(dateStr);
+                
+                grid.appendChild(dayEl);
+            }
+        }
+
+        function changeMonth(delta) {
+            currentDate.setMonth(currentDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function filterSessionsByDate(dateStr) {
+            const sessionCards = document.querySelectorAll('.session-card');
+            sessionCards.forEach(card => {
+                if (card.dataset.date === dateStr) {
+                    card.style.display = 'block';
+                    card.style.animation = 'highlight 0.5s';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Add reset button
+            const sessionsList = document.getElementById('sessionsList');
+            if (!document.getElementById('resetFilter')) {
+                const resetBtn = document.createElement('button');
+                resetBtn.id = 'resetFilter';
+                resetBtn.className = 'btn btn-secondary';
+                resetBtn.style.width = '100%';
+                resetBtn.style.marginTop = '10px';
+                resetBtn.textContent = 'Show All Sessions';
+                resetBtn.onclick = () => {
+                    sessionCards.forEach(card => card.style.display = 'block');
+                    resetBtn.remove();
+                };
+                sessionsList.appendChild(resetBtn);
+            }
+        }
+
+        // Modal functions
+        function openAddSessionModal() {
+            // Set default date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('sessionDate').value = today;
+            document.getElementById('sessionTime').value = '14:00';
+            
+            document.getElementById('addSessionModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('addSessionModal').classList.remove('active');
+            document.getElementById('sessionForm').reset();
+        }
+
+        // Add session
+        document.getElementById('sessionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const data = {
+                content_id: document.getElementById('sessionContentId').value,
+                title: document.getElementById('sessionTitle').value,
+                date: document.getElementById('sessionDate').value,
+                time: document.getElementById('sessionTime').value,
+                duration: parseInt(document.getElementById('sessionDuration').value),
+                notes: document.getElementById('sessionNotes').value
+            };
+            
+            try {
+                const response = await fetch('/study_planner/add_session', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    location.reload();
+                }
+            } catch (error) {
+                console.error('Error adding session:', error);
+                alert('Failed to add session');
+            }
+        });
+
+        // Complete session
+        async function completeSession(sessionId) {
+            try {
+                const response = await fetch(`/study_planner/complete/${sessionId}`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    location.reload();
+                }
+            } catch (error) {
+                console.error('Error completing session:', error);
+            }
+        }
+
+        // Delete session
+        async function deleteSession(sessionId) {
+            if (!confirm('Are you sure you want to delete this session?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/study_planner/delete/${sessionId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    location.reload();
+                }
+            } catch (error) {
+                console.error('Error deleting session:', error);
+            }
+        }
+
+        // Initialize
+        renderCalendar();
+    </script>
+    <script src="{{ url_for('static', filename='js/landing-global.js') }}" defer></script>
+</body>
+</html>

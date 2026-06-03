@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notexia Tools</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #000000;
+            --secondary: #1a1a1a;
+            --accent: #333333;
+            --app-gradient: linear-gradient(135deg, #000000 0%, #434343 100%);
+            --surface: rgba(255, 255, 255, 0.94);
+            --line: rgba(17, 24, 39, 0.10);
+            --muted: #5b6472;
+            --shadow-soft: 0 14px 34px rgba(15, 23, 42, 0.10);
+            --shadow-strong: 0 24px 56px rgba(15, 23, 42, 0.16);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            color: #1f2937;
+            background:
+                radial-gradient(circle at 8% 6%, rgba(212, 175, 55, 0.10), transparent 24%),
+                radial-gradient(circle at 92% 10%, rgba(34, 163, 255, 0.08), transparent 26%),
+                linear-gradient(180deg, #ffffff 0%, #f7f9ff 44%, #edf2fb 100%);
+        }
+
+        .app-nav {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(18px) saturate(160%);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 10px 24px rgba(15,23,42,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 76px;
+            gap: 12px;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: var(--primary);
+            text-decoration: none;
+            letter-spacing: -0.03em;
+        }
+
+        .nav-brand:hover { transform: none; }
+
+        .nav-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-purple {
+            padding: 11px 18px;
+            border-radius: 999px;
+            font-weight: 700;
+            background: var(--app-gradient);
+            color: white;
+            border: 1px solid rgba(0,0,0,0.9);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            box-shadow: 0 12px 26px rgba(15,23,42,0.16);
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .btn-purple:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 32px rgba(15,23,42,0.20);
+        }
+
+        .btn-outline-purple {
+            padding: 11px 18px;
+            border-radius: 999px;
+            font-weight: 700;
+            background: rgba(255,255,255,0.86);
+            color: #111827;
+            border: 1px solid rgba(17, 24, 39, 0.18);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            cursor: pointer;
+            font-size: 15px;
+            box-shadow: 0 8px 20px rgba(15,23,42,0.08);
+        }
+
+        .btn-outline-purple:hover {
+            background: #000000;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 28px auto 34px;
+            padding: 0 24px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 24px;
+            background: linear-gradient(120deg, rgba(255,255,255,0.96), rgba(255,251,240,0.92));
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            box-shadow: var(--shadow-soft);
+            padding: 24px 22px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 16% 0%, rgba(212,175,55,0.14), transparent 32%),
+                radial-gradient(circle at 84% 0%, rgba(168,127,31,0.08), transparent 30%);
+            pointer-events: none;
+        }
+
+        .page-header h1 {
+            font-size: clamp(2rem, 4.3vw, 3rem);
+            font-weight: 900;
+            color: #111827;
+            margin: 0 0 10px 0;
+            letter-spacing: -0.04em;
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-header .header-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            line-height: 1;
+            color: #111827;
+            font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+        }
+
+        .page-header p {
+            color: #5f6677;
+            font-size: 1.02rem;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+            line-height: 1.65;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .tool-card {
+            background: var(--surface);
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid var(--line);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -50px;
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            opacity: 0.09;
+            pointer-events: none;
+        }
+
+        .tool-card:nth-child(1)::before { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .tool-card:nth-child(2)::before { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .tool-card:nth-child(3)::before { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .tool-card:nth-child(4)::before { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .tool-card:nth-child(5)::before { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .tool-card:nth-child(6)::before { background: linear-gradient(135deg, #9f00ff 0%, #4b00ff 100%); }
+
+        .tool-icon {
+            font-size: 46px;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+
+        .tool-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.38rem;
+            font-weight: 800;
+            color: #1f2937;
+            letter-spacing: -0.02em;
+        }
+
+        .tool-card p {
+            margin: 0 0 18px 0;
+            color: #6b7280;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            max-width: 95%;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-strong);
+        }
+
+        .tool-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 991px) {
+            .nav-container { padding: 0 16px; min-height: 68px; }
+            .container { padding: 0 16px; margin-top: 20px; }
+            .page-header { padding: 18px; }
+        }
+
+        @media (max-width: 768px) {
+            .tools-grid { grid-template-columns: 1fr; gap: 16px; }
+            .page-header h1 { font-size: 1.85rem; }
+            .page-header p { font-size: 0.95rem; }
+            .tool-card { padding: 18px; border-radius: 16px; }
+            .tool-actions .btn-purple { width: 100%; }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-global.css') }}" />
+</head>
+<body>
+    <nav class="app-nav">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">📚 Notexia</a>
+            <div class="nav-actions">
+                <a href="/app" class="btn-outline-purple">🏠 Home</a>
+                <a href="/dashboard" class="btn-outline-purple">Dashboard</a>
+                <a href="/settings" class="btn-outline-purple">Settings</a>
+                <a href="/profile" class="btn-outline-purple">Profile</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1><span class="header-icon" aria-hidden="true">🛠️</span>Tools & Utilities Dashboard</h1>
+            <p>Access specialized tools for file conversion, OCR, video analysis, PDF processing, and more</p>
+        </div>
+        
+        <div class="tools-grid">
+            <div class="tool-card">
+                <div class="tool-icon">📂</div>
+                <h3>File Converters</h3>
+                <p>Convert between PDF, JPEG, Word, PPT, images, and more formats.</p>
+                <div class="tool-actions">
+                    <a href="/converters" class="btn-purple" style="text-decoration: none;">Open Converters</a>
+                </div>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">🔍</div>
+                <h3>OCR & Image Tools</h3>
+                <p>Scan images, extract text, and check OCR configuration.</p>
+                <div class="tool-actions">
+                    <a href="/ocr-tools" class="btn-purple" style="text-decoration: none;">Open OCR</a>
+                </div>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">📺</div>
+                <h3>YouTube Tools</h3>
+                <p>Extract transcripts, summaries, and download subtitles from videos.</p>
+                <div class="tool-actions">
+                    <a href="/youtube-tools" class="btn-purple" style="text-decoration: none;">Open YouTube</a>
+                </div>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">📄</div>
+                <h3>PDF Tools</h3>
+                <p>Summarize, convert, analyze PDFs and use ChatPDF.</p>
+                <div class="tool-actions">
+                    <a href="/pdf-tools" class="btn-purple" style="text-decoration: none;">Open PDF Tools</a>
+                </div>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">📊</div>
+                <h3>PowerPoint Tools</h3>
+                <p>Summarize presentations and generate new slides with AI.</p>
+                <div class="tool-actions">
+                    <a href="/ppt-tools" class="btn-purple" style="text-decoration: none;">Open PowerPoint</a>
+                </div>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">📐</div>
+                <h3>Diagram Generator</h3>
+                <p>Create visual diagrams, charts, and mind maps.</p>
+                <div class="tool-actions">
+                    <a href="/diagram-tools" class="btn-purple" style="text-decoration: none;">Open Diagrams</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/landing-global.js') }}" defer></script>
+    {% include 'ai_bot_widget.html' %}
+</body>
+</html>

@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notexia - Select Titles</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+    <style>
+        :root {
+            --primary: #111111;
+            --primary-2: #434343;
+            --bg-1: #f8faff;
+            --bg-2: #eef3fb;
+            --surface: rgba(255, 255, 255, 0.94);
+            --line: rgba(17, 24, 39, 0.10);
+            --text: #111827;
+            --muted: #5b6472;
+            --shadow: 0 16px 42px rgba(15, 23, 42, 0.10);
+            --shadow-strong: 0 24px 58px rgba(15, 23, 42, 0.14);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(circle at 12% 8%, rgba(212, 175, 55, 0.10), transparent 28%),
+                radial-gradient(circle at 88% 12%, rgba(34, 163, 255, 0.08), transparent 26%),
+                linear-gradient(180deg, #ffffff 0%, var(--bg-1) 42%, var(--bg-2) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            padding-top: 86px;
+        }
+        
+        .app-nav {
+            position: fixed;
+            inset: 0 0 auto 0;
+            height: 74px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(23,24,29,0.1);
+            box-shadow: none;
+        }
+        
+        .nav-container {
+            width: min(1400px, calc(100% - 24px));
+            margin: 0 auto;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+            gap: 14px;
+            position: relative;
+        }
+        
+        .nav-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+            font-weight: 700;
+            color: #17181d;
+            text-decoration: none;
+            letter-spacing: 0.2px;
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .nav-brand:hover { transform: translateY(-1px); }
+
+        .app-nav .brand-logo {
+            width: 34px !important;
+            min-width: 34px !important;
+            max-width: 34px !important;
+            height: 34px !important;
+            min-height: 34px !important;
+            max-height: 34px !important;
+            border-radius: 11px;
+            overflow: hidden;
+            box-shadow: 0 8px 18px rgba(212, 175, 55, 0.24);
+            display: inline-flex;
+            flex: 0 0 34px !important;
+            line-height: 0;
+            padding: 0 !important;
+        }
+
+        .app-nav .brand-logo img {
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 100% !important;
+            max-height: 100% !important;
+            object-fit: cover;
+            display: block;
+        }
+
+        .app-nav .brand-name,
+        .app-nav .nav-brand .brand-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #17181d;
+            letter-spacing: 0.2px;
+        }
+        
+        .nav-actions {
+            display: flex;
+            list-style: none;
+            gap: 26px;
+            align-items: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-actions a {
+            text-decoration: none;
+            color: #374151;
+            font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            position: relative;
+        }
+
+        .nav-actions a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -5px;
+            width: 0;
+            height: 2px;
+            border-radius: 20px;
+            background: #d4af37;
+            transition: width 180ms ease;
+        }
+
+        .nav-actions a:hover::after {
+            width: 100%;
+        }
+        
+        .btn-purple {
+            padding: 11px 18px;
+            border-radius: 999px;
+            font-weight: 700;
+            background: linear-gradient(145deg, #15171c, #050607);
+            color: white;
+            border: 1px solid rgba(0, 0, 0, 0.9);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            box-shadow: 0 12px 26px rgba(15,23,42,0.14);
+            cursor: pointer;
+        }
+        
+        .btn-purple:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 32px rgba(15,23,42,0.18);
+        }
+        
+        .btn-outline-purple {
+            padding: 11px 18px;
+            border-radius: 999px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--text);
+            border: 1px solid var(--line);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            cursor: pointer;
+            box-shadow: 0 10px 22px rgba(15,23,42,0.08);
+        }
+        
+        .btn-outline-purple:hover {
+            background: #111111;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .page-content {
+            max-width: 1320px;
+            margin: 28px auto 48px;
+            padding: 0 24px;
+        }
+
+        .page-hero {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 22px 24px;
+            margin-bottom: 20px;
+        }
+
+        .page-hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .page-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(17, 24, 39, 0.10);
+            background: rgba(17, 24, 39, 0.04);
+            color: #111827;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 6px 12px;
+        }
+
+        .page-title {
+            margin: 10px 0 8px;
+            font-size: clamp(1.8rem, 3vw, 2.5rem);
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            color: var(--text);
+        }
+
+        .page-subtitle {
+            margin: 0;
+            max-width: 860px;
+            color: var(--muted);
+            font-size: 0.98rem;
+            line-height: 1.65;
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+        
+        .sidebar-card {
+            width: 100%;
+            min-width: 0;
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--line);
+        }
+        
+        .main-card {
+            flex: 1;
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 26px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--line);
+        }
+
+        .sidebar-card h2,
+        .main-card h2 {
+            margin: 0 0 18px;
+            font-size: 1.35rem;
+            letter-spacing: -0.03em;
+            color: var(--text);
+        }
+        
+        .overview-title { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between;
+            margin-bottom: 12px; 
+            background: rgba(255,255,255,0.92); 
+            border-radius: var(--radius-md); 
+            padding: 12px 14px; 
+            cursor: grab; 
+            border: 1px solid var(--line);
+            box-shadow: 0 8px 20px rgba(15,23,42,0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        
+        .overview-title:hover {
+            background: #ffffff;
+            border-color: rgba(17,24,39,0.18);
+            box-shadow: 0 12px 28px rgba(15,23,42,0.10);
+            transform: translateY(-1px);
+        }
+        
+        .ai-header { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            margin: 16px 0 12px 0; 
+        }
+        
+        .ai-title { 
+            font-size: 18px; 
+            font-weight: 800; 
+            color: var(--text);
+        }
+        
+        .ai-logo { 
+            width: 28px; 
+            height: 28px; 
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        .ai-help-compact {
+            margin-bottom: 10px;
+        }
+
+        .ai-help-compact summary {
+            cursor: pointer;
+            color: #065f46;
+            font-weight: 700;
+            font-size: 13px;
+            outline: none;
+            user-select: none;
+        }
+
+        .ai-help-compact ol {
+            color: #047857;
+            margin: 8px 0 0;
+            padding-left: 18px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .ai-controls-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(180px, 1fr));
+            gap: 10px 12px;
+            margin-top: 10px;
+        }
+
+        .ai-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .ai-control label {
+            color: #6b7280;
+            font-weight: 600;
+            font-size: 0.92rem;
+            white-space: nowrap;
+            margin: 0;
+        }
+
+        .ai-control select {
+            min-width: 0;
+        }
+
+        .ai-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .ai-status-text {
+            color: #9ca3af;
+            font-size: 0.88em;
+        }
+
+        @media (max-width: 760px) {
+            .ai-controls-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .drag-handle { 
+            position: static; 
+            margin-right: 8px; 
+            color: #9ca3af; 
+            font-size: 20px; 
+            width: 20px; 
+            text-align: center; 
+            cursor: grab; 
+        }
+        
+        .drag-handle:hover { color: #000000; }
+        .sortable-ghost { opacity: .4; background: #f3f4f6; }
+        
+        #titles-list { 
+            list-style-type: none; 
+            padding: 0; 
+            margin-top: 20px; 
+        }
+        
+        .title-item { 
+            display: flex; 
+            align-items: center; 
+            margin-bottom: 12px; 
+            background: rgba(255,255,255,0.92); 
+            border-radius: var(--radius-md); 
+            padding: 14px 14px; 
+            border: 1px solid var(--line);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            box-shadow: 0 8px 20px rgba(15,23,42,0.05);
+        }
+        
+        .title-item:hover {
+            background: #ffffff;
+            border-color: rgba(17,24,39,0.16);
+            box-shadow: 0 12px 28px rgba(15,23,42,0.09);
+            transform: translateY(-1px);
+        }
+        
+        .title-item input[type="checkbox"] { 
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .title-item label { 
+            margin: 0; 
+            flex: 1; 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis;
+            color: var(--text);
+            font-weight: 600;
+        }
+        
+        h2 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text);
+            margin: 0 0 20px 0;
+            letter-spacing: -0.03em;
+        }
+        
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            background: rgba(255,255,255,0.95);
+            color: var(--text);
+            box-shadow: 0 8px 20px rgba(15,23,42,0.05);
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: rgba(17,24,39,0.25);
+            box-shadow: 0 0 0 4px rgba(17,24,39,0.08);
+        }
+        
+        select {
+            padding: 11px 14px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            color: var(--text);
+            background: rgba(255,255,255,0.96);
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(15,23,42,0.05);
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: rgba(17,24,39,0.25);
+            box-shadow: 0 0 0 4px rgba(17,24,39,0.08);
+        }
+        
+        button:not(.btn-purple):not(.btn-outline-purple) {
+            background: rgba(255,255,255,0.95);
+            color: var(--text);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 10px 18px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 8px 20px rgba(15,23,42,0.06);
+        }
+        
+        button:not(.btn-purple):not(.btn-outline-purple):hover {
+            background: linear-gradient(145deg, #15171c, #050607);
+            color: white;
+            border-color: rgba(0,0,0,0.9);
+            transform: translateY(-2px);
+        }
+
+        .helper-card {
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            box-shadow: 0 8px 20px rgba(15,23,42,0.06);
+            border: 1px solid var(--line);
+        }
+
+        .helper-card.guidance {
+            background: linear-gradient(180deg, rgba(240,253,244,0.98), rgba(236,253,245,0.92));
+            border-left: 4px solid #10b981;
+        }
+
+        .helper-card.notice {
+            background: linear-gradient(180deg, rgba(255,251,235,0.98), rgba(254,243,199,0.92));
+            border-left: 4px solid #f59e0b;
+        }
+
+        .helper-card.info {
+            background: linear-gradient(180deg, rgba(239,246,255,0.98), rgba(219,234,254,0.92));
+            border-left: 4px solid #3b82f6;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.90);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--line);
+            box-shadow: 0 8px 20px rgba(15,23,42,0.05);
+            flex-wrap: wrap;
+        }
+
+        .toolbar strong {
+            color: var(--text);
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-actions button {
+            padding: 8px 12px !important;
+            font-size: 12px !important;
+        }
+
+        .section-card {
+            background: rgba(255,255,255,0.94);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 18px;
+        }
+        
+        @media (max-width: 1024px) {
+            .layout-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar-card {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-container { width: min(1400px, calc(100% - 16px)); }
+            .page-content { padding: 0 16px; margin-top: 20px; }
+            .page-hero { padding: 18px; }
+            .main-card,
+            .sidebar-card { padding: 18px; }
+            .toolbar { padding: 10px 12px; }
+            .toolbar-actions { width: 100%; }
+            .nav-actions { gap: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Shared top navigation -->
+    <nav class="app-nav">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                <span class="brand-logo" aria-hidden="true"><img src="{{ url_for('static', filename='images/notexia-logo.svg') }}" alt="" width="34" height="34"></span>
+                <span class="brand-name">Notexia</span>
+            </a>
+
+            <ul class="nav-actions">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/organize">Organize</a></li>
+                <li><a href="/tools">Tools</a></li>
+                <li><a href="/profile">Profile</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="page-content">
+        <section class="page-hero">
+            <div class="page-hero-top">
+                <div>
+                    <span class="page-badge">AI Content Editor</span>
+                    <h1 class="page-title">Select content or Edit PDF</h1>
+                    <p class="page-subtitle">Aap sections reorder karo, unwanted content remove karo, aur AI Assistant se titles ya full notes ko quickly refine karo.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="layout-grid">
+            <!-- Overview Sidebar -->
+            <div class="sidebar-card section-card">
+                <h2 style="text-align:center;">Overview</h2>
+                <div id="overview-titles" style="min-height: 100px;"></div>
+            </div>
+            
+            <!-- Main Select Area -->
+            <div class="main-card section-card">
+                <div id="ingest-badge" class="helper-card info" style="display:none; margin:6px 0 16px; color:#1e40af; font-size:13px; font-weight:600;">
+                    Ingest path: <span id="ingest-path">-</span>
+                    <button type="button" class="remove-btn" onclick="this.parentElement.style.display='none'" style="background:#6b7280; color:white; border:none; border-radius:50%; width:20px; height:20px; margin-left:8px; cursor:pointer;">&times;</button>
+                </div>
+                <!-- AI Assistant header and controls (titles-focused) -->
+                <div class="ai-header">
+                    <span class="ai-logo" aria-hidden="true">🤖</span>
+                    <div class="ai-title">AI Assistant</div>
+                </div>
+                
+                <!-- How to Use AI Assistant Guide -->
+                <details class="helper-card guidance ai-help-compact">
+                    <summary>💡 How to Use AI Assistant</summary>
+                    <ol>
+                        <li><strong>Enter your prompt:</strong> Describe what you want (e.g., "Summarize all sections" or "Select only topics about history")</li>
+                        <li><strong>Choose Scope:</strong> "Titles only" for selection/reordering, or "Full notes" for content changes</li>
+                        <li><strong>Select Provider:</strong> Use "Auto" for best results, or choose a specific AI provider</li>
+                        <li><strong>Click "Apply AI"</strong> to process your request</li>
+                        <li><strong>Review results</strong> and use "Undo" if needed</li>
+                    </ol>
+                </details>
+                
+                <textarea id="ai-instruction" rows="2" placeholder="Describe how you want the titles selected or ordered..."></textarea>
+                <div class="ai-controls-grid">
+                    <div class="ai-control">
+                        <label for="ai-scope">Scope:</label>
+                        <select id="ai-scope">
+                            <option value="titles" selected>Titles only (reorder/select)</option>
+                            <option value="full">Full notes (summarize/merge/rewrite/images)</option>
+                        </select>
+                    </div>
+                    <div class="ai-control">
+                        <label for="ai-provider">Provider:</label>
+                        <select id="ai-provider">
+                            <option value="auto" selected>Auto (fallback)</option>
+                            <option value="google">Google (Gemini)</option>
+                            <option value="openai">OpenAI</option>
+                            <option value="anthropic">Anthropic</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="ai-actions">
+                    <button type="button" class="btn-purple" id="ai-apply-btn" onclick="applyAI_Titles()">✨ Apply AI</button>
+                    <button type="button" id="ai-undo-btn" onclick="undoAI_Titles()" style="background:#ef4444; color:white; border-color:transparent;">↩️ Undo Last AI</button>
+                    <button type="button" id="ai-preview-btn" onclick="previewAI_Titles()" style="background:#6b7280; color:white; border-color:transparent;">👁️ Preview</button>
+                    <span id="ai-status" class="ai-status-text"></span>
+                </div>
+                <div id="ai-model-banner" class="helper-card info" style="display:none; margin:12px 0 0; color:#1e40af; font-size:13px; font-weight:600;">
+                    Using <span id="ai-provider-used">-</span> • Model: <span id="ai-used-model">-</span>
+                </div>
+                <div id="ai-scope-banner" class="helper-card notice" style="display:none; margin:12px 0 0; color:#92400e; font-size:13px; font-weight:600;">
+                    This will update the entire document, not just titles.
+                </div>
+                <div class="helper-card info" style="margin-top:16px;">
+                    <p style="color:#1e40af; margin:0; font-weight:700; font-size:14px;">✅ Select Content to Include</p>
+                    <p style="color:#6b7280; margin:8px 0 0 0; font-size:13px; line-height:1.6;">Check the sections you want in your notes. Uncheck any content you want to skip (like ads, disclaimers, or irrelevant pages). All sections are selected by default.</p>
+                </div>
+                <form method="post" id="selectForm" style="margin-top:12px;">
+                <div class="toolbar">
+                    <span style="font-weight:600; color:#4b5563;">
+                        <span id="selectedCount">{{ titles|length }}</span> of {{ titles|length }} sections selected
+                    </span>
+                    <div class="toolbar-actions">
+                        <button type="button" onclick="selectAll()" style="background:#10b981; color:white; border:none;">Select All</button>
+                        <button type="button" onclick="deselectAll()" style="background:#ef4444; color:white; border:none;">Deselect All</button>
+                    </div>
+                </div>
+                <ul class="title-list" id="titles-list">
+                    {% for title in titles %}
+                        <li class="title-item" data-index="{{ loop.index0 }}">
+                            <input type="checkbox" name="selected_titles" value="{{ title }}" id="title-{{ loop.index }}" checked onchange="updateSelectionCount()">
+                            <label for="title-{{ loop.index }}">{{ title }}</label>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <div class="helper-card notice" style="margin-top:20px;">
+                    <p style="margin:0; color:#92400e; font-size:13px; font-weight:600;">💡 Tip: You can reorder sections by dragging them up or down</p>
+                </div>
+                <button class="btn-purple" type="submit" name="action" value="select_titles" style="margin-top:20px; width:100%; justify-content:center;">Next: Review Selected (<span id="selectedCountBtn">{{ titles|length }}</span>) ➡️</button>
+            </form>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <script>
+        // ===== AI Assistant for Titles (Apply / Preview / Undo) =====
+        let __aiUndoStack = [];
+        let __aiPreviewPayload = null;
+        function updateUndoState(){
+            const btn=document.getElementById('ai-undo-btn'); if(!btn) return; btn.disabled = __aiUndoStack.length===0; btn.style.opacity = btn.disabled?0.6:1;
+        }
+        function serializeCurrentTitles(){
+            const topics=[];
+            document.querySelectorAll('#titles-list .title-item').forEach(li=>{
+                const label = li.querySelector('label');
+                const text = label ? label.textContent : '';
+                topics.push({ title: text, content: [], images: [], subtopics: [] });
+                });
+                return topics;
+            }
+            function pushUndoSnapshot(){
+                try{ __aiUndoStack.push(serializeCurrentTitles()); if(__aiUndoStack.length>10) __aiUndoStack.shift(); }catch(e){}
+                updateUndoState();
+            }
+            function titlesFromAI(aiTopics){
+                // Returns array of strings (titles) from ai topics
+                return (aiTopics||[]).map(t=> (t && typeof t==='object') ? (t.title||'') : String(t||''))
+                                      .filter(t=>t && t.trim());
+            }
+            function updateTitlesFromAI(aiTopics){
+                const list = document.getElementById('titles-list');
+                const items = titlesFromAI(aiTopics);
+                list.innerHTML = items.map((t,i)=>{
+                    const id = 'title-'+(i+1);
+                    return `<li class="title-item" data-index="${i}">
+                        <input type="checkbox" name="selected_titles" value="${t.replace(/"/g,'&quot;')}" id="${id}" checked>
+                        <label for="${id}">${t}</label>
+                    </li>`;
+                }).join('');
+                // Re-render overview and keep DnD working
+                renderOverview();
+                updateUndoState();
+            }
+            async function applyAI_Titles(){
+                const inputEl = document.getElementById('ai-instruction');
+                const statusEl = document.getElementById('ai-status');
+                const applyBtn = document.getElementById('ai-apply-btn');
+                const provider = (document.getElementById('ai-provider')?.value || 'auto');
+                const scope = (document.getElementById('ai-scope')?.value || 'titles');
+                const instruction = (inputEl?.value||'').trim();
+                if(!instruction){ statusEl.textContent='Please enter instructions for the AI Assistant.'; inputEl?.focus(); return; }
+                pushUndoSnapshot();
+                statusEl.textContent='Applying AI… please wait'; if(applyBtn){ applyBtn.disabled=true; applyBtn.textContent='Applying…'; }
+                // Route based on scope
+                if (scope === 'full') {
+                    try{
+                        const res = await fetch('/ai_edit_notes', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ instruction, provider, content_id: '{{ content_id }}' }) });
+                        const result = await res.json();
+                        if(result.success && Array.isArray(result.ai_result)){
+                            // Update the titles list to reflect the new full notes
+                            updateTitlesFromAI(result.ai_result);
+                            statusEl.textContent = result.persisted ? 'AI Assistant updated and saved your notes.' : 'AI Assistant updated your notes.';
+                            const banner=document.getElementById('ai-model-banner');
+                            const prov=document.getElementById('ai-provider-used');
+                            const mdl=document.getElementById('ai-used-model');
+                            if (result.provider_used || result.used_model) {
+                                if (prov) prov.textContent = result.provider_used || 'unknown';
+                                if (mdl) mdl.textContent = result.used_model || 'unknown';
+                                if (banner) banner.style.display = 'block';
+                            }
+                        } else {
+                            const details = Array.isArray(result.details)?(' Details: '+result.details.join(' | ')):'';
+                            statusEl.textContent='AI error: '+(result.error||'Unknown error')+details;
+                        }
+                    } catch(e) { statusEl.textContent='AI request failed.'; }
+                    finally { if(applyBtn){ applyBtn.disabled=false; applyBtn.textContent='Apply AI'; } }
+                    return;
+                }
+                const topics = serializeCurrentTitles();
+                try{
+                    const res = await fetch('/ai_edit_titles', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ titles: titlesFromAI(topics), instruction, provider, content_id: '{{ content_id }}' }) });
+                    const result = await res.json();
+                    if(result.success && Array.isArray(result.titles)){
+                        updateTitlesFromAI(result.titles.map(t=>({title:t, content:[], images:[], subtopics:[]})));
+                        statusEl.textContent='AI Assistant updated your titles.';
+                        // Show provider/model banner
+                        const banner=document.getElementById('ai-model-banner');
+                        const prov=document.getElementById('ai-provider-used');
+                        const mdl=document.getElementById('ai-used-model');
+                        if (result.provider_used || result.used_model) {
+                            if (prov) prov.textContent = result.provider_used || 'unknown';
+                            if (mdl) mdl.textContent = result.used_model || 'unknown';
+                            if (banner) banner.style.display = 'block';
+                        }
+                    } else {
+                        const details = Array.isArray(result.details)?(' Details: '+result.details.join(' | ')):'';
+                        statusEl.textContent='AI error: '+(result.error||'Unknown error')+details;
+                    }
+                }catch(e){ statusEl.textContent='AI request failed.'; }
+                finally{ if(applyBtn){ applyBtn.disabled=false; applyBtn.textContent='Apply AI'; } }
+            }
+            async function previewAI_Titles(){
+                const inputEl = document.getElementById('ai-instruction');
+                const statusEl = document.getElementById('ai-status');
+                const previewBtn = document.getElementById('ai-preview-btn');
+                const provider = (document.getElementById('ai-provider')?.value || 'auto');
+                const scope = (document.getElementById('ai-scope')?.value || 'titles');
+                const instruction = (inputEl?.value||'').trim();
+                if(!instruction){ statusEl.textContent='Please enter instructions for the AI Assistant.'; inputEl?.focus(); return; }
+                previewBtn.disabled=true; statusEl.textContent='Generating preview…';
+                if (scope === 'full') {
+                    try{
+                        const res = await fetch('/ai_edit_notes', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ instruction, provider, content_id: '{{ content_id }}' }) });
+                        const result = await res.json();
+                        if(result.success && Array.isArray(result.ai_result)){
+                            __aiPreviewPayload = result.ai_result; // full topics payload
+                            renderPreview(__aiPreviewPayload);
+                            const banner=document.getElementById('ai-model-banner');
+                            const prov=document.getElementById('ai-provider-used');
+                            const mdl=document.getElementById('ai-used-model');
+                            if (result.provider_used || result.used_model) {
+                                if (prov) prov.textContent = result.provider_used || 'unknown';
+                                if (mdl) mdl.textContent = result.used_model || 'unknown';
+                                if (banner) banner.style.display = 'block';
+                            }
+                        } else {
+                            const details = Array.isArray(result.details)?(' Details: '+result.details.join(' | ')):'';
+                            statusEl.textContent='AI error: '+(result.error||'Unknown error')+details;
+                        }
+                    } catch(e) { statusEl.textContent='AI request failed.'; }
+                    finally { previewBtn.disabled=false; statusEl.textContent=''; }
+                    return;
+                }
+                const topics = serializeCurrentTitles();
+                try{
+                    const res = await fetch('/ai_edit_titles', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ titles: titlesFromAI(topics), instruction, provider, content_id: '{{ content_id }}' }) });
+                    const result = await res.json();
+                    if(result.success && Array.isArray(result.titles)){
+                        __aiPreviewPayload = result.titles.map(t=>({title:t, content:[], images:[], subtopics:[]}));
+                        renderPreview(__aiPreviewPayload);
+                        const banner=document.getElementById('ai-model-banner');
+                        const prov=document.getElementById('ai-provider-used');
+                        const mdl=document.getElementById('ai-used-model');
+                        if (result.provider_used || result.used_model) {
+                            if (prov) prov.textContent = result.provider_used || 'unknown';
+                            if (mdl) mdl.textContent = result.used_model || 'unknown';
+                            if (banner) banner.style.display = 'block';
+                        }
+                    } else {
+                        const details = Array.isArray(result.details)?(' Details: '+result.details.join(' | ')):'';
+                        statusEl.textContent='AI error: '+(result.error||'Unknown error')+details;
+                    }
+                }catch(e){ statusEl.textContent='AI request failed.'; }
+                finally{ previewBtn.disabled=false; statusEl.textContent=''; }
+            }
+            function renderPreview(aiTopics){
+                const modal=document.getElementById('ai-preview-modal'); const body=document.getElementById('ai-preview-body');
+                // Support both titles-only and full-notes preview
+                let html = '';
+                if (Array.isArray(aiTopics) && aiTopics.length && typeof aiTopics[0] === 'object') {
+                    html = aiTopics.map((t,i)=>{
+                        const title = (t && t.title) ? t.title : `Topic ${i+1}`;
+                        const bullets = Array.isArray(t?.content) ? t.content.length : 0;
+                        const imgs = Array.isArray(t?.images) ? t.images.length : 0;
+                        return `<div style="padding:8px; border-bottom:1px solid #eee;">
+                            <div style="font-weight:bold;">${title}</div>
+                            <div style="color:#555;">Bullets: ${bullets} • Images: ${imgs}</div>
+                        </div>`;
+                    }).join('');
+                } else {
+                    html = titlesFromAI(aiTopics).map((t,i)=>`<div style="padding:8px; border-bottom:1px solid #eee;"><div style="font-weight:bold;">${t}</div></div>`).join('');
+                }
+                body.innerHTML = html || '<div>No titles returned.</div>';
+                modal.style.display='flex'; document.body.style.overflow='hidden';
+                const pageContainer=document.querySelector('.container'); if(pageContainer){ pageContainer.style.pointerEvents='none'; }
+            }
+            function closePreview(){
+                document.getElementById('ai-preview-modal').style.display='none'; document.body.style.overflow='';
+                const pageContainer=document.querySelector('.container'); if(pageContainer){ pageContainer.style.pointerEvents=''; }
+            }
+            function confirmPreview(){ if(Array.isArray(__aiPreviewPayload)){ pushUndoSnapshot(); updateTitlesFromAI(__aiPreviewPayload); } closePreview(); }
+            function undoAI_Titles(){ if(!__aiUndoStack.length) return; const prev=__aiUndoStack.pop(); updateTitlesFromAI(prev); updateUndoState(); const s=document.getElementById('ai-status'); if(s){ s.textContent='Reverted to previous state.'; } }
+
+            function renderOverview() {
+                const overviewContainer = document.getElementById('overview-titles');
+                overviewContainer.innerHTML = '';
+                document.querySelectorAll('.title-item').forEach((item, i) => {
+                    const checkbox = item.querySelector('input[type="checkbox"]');
+                    if (checkbox && checkbox.checked) {
+                        const titleText = item.querySelector('label').textContent;
+                        const overviewDiv = document.createElement('div');
+                        overviewDiv.className = 'overview-title';
+                        overviewDiv.setAttribute('data-index', i);
+                        overviewDiv.style.display = 'flex';
+                        overviewDiv.style.alignItems = 'center';
+                        overviewDiv.style.marginBottom = '10px';
+                        overviewDiv.style.background = '#fff';
+                        overviewDiv.style.borderRadius = '5px';
+                        overviewDiv.style.boxShadow = '0 0 2px #ccc';
+                        overviewDiv.style.padding = '6px 10px';
+                        overviewDiv.style.cursor = 'grab';
+                        overviewDiv.innerHTML = `
+                            <span style="flex:0; display:flex; align-items:center; justify-content:flex-start; margin-right:8px;">
+                                <span class="drag-handle" style="position:static;">☰</span>
+                            </span>
+                            <span style="flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:16px;">${titleText}</span>
+                            <span style="flex:0; display:flex; align-items:center; justify-content:flex-end;">
+                                <button type="button" class="remove-btn" onclick="removeOverviewTitle(this)" style="margin-left:8px; background:none; color:#d9534f; border:none; font-size:20px; box-shadow:none;">&times;</button>
+                            </span>
+                        `;
+                        overviewContainer.appendChild(overviewDiv);
+                    }
+                });
+                new Sortable(overviewContainer, {
+                    animation: 150,
+                    handle: '.drag-handle',
+                    ghostClass: 'sortable-ghost',
+                    onEnd: function (evt) {
+                        syncOverviewToMain();
+                    }
+                });
+            }
+
+            function updateScopeBanner(){
+                const scopeSel = document.getElementById('ai-scope');
+                const banner = document.getElementById('ai-scope-banner');
+                if (!scopeSel || !banner) return;
+                if (scopeSel.value === 'full') {
+                    banner.style.display = 'block';
+                } else {
+                    banner.style.display = 'none';
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', (event) => {
+                renderOverview();
+                // Main titles drag-and-drop
+                new Sortable(document.getElementById('titles-list'), {
+                    animation: 150,
+                    handle: '.drag-handle',
+                    ghostClass: 'sortable-ghost',
+                    onEnd: function (evt) {
+                        syncMainToOverview();
+                    }
+                });
+                // Listen for checkbox changes
+                document.querySelectorAll('.title-item input[type="checkbox"]').forEach(cb => {
+                    cb.addEventListener('change', renderOverview);
+                });
+                // Scope banner handling
+                const scopeSel = document.getElementById('ai-scope');
+                if (scopeSel) { scopeSel.addEventListener('change', updateScopeBanner); }
+                updateScopeBanner();
+                updateUndoState();
+                // Fetch ingest path badge
+                fetch('/settings/last_ingest').then(r=>r.json()).then(j=>{
+                    if(j && j.yt_path){ const m={ 'captions':'Captions', 'captions-yt-dlp':'Captions (yt-dlp)', 'stt':'Speech-to-text' };
+                        const label=m[j.yt_path]||j.yt_path; const wrap=document.getElementById('ingest-badge'); const sp=document.getElementById('ingest-path'); if(wrap&&sp){ sp.textContent=label; wrap.style.display='block'; }
+                    }
+                }).catch(()=>{});
+            });
+
+            function removeOverviewTitle(button) {
+                const titleDiv = button.closest('.overview-title');
+                const index = titleDiv.getAttribute('data-index');
+                // Remove from main titles
+                const mainTitle = document.querySelector('.title-item[data-index="' + index + '"]');
+                if (mainTitle) {
+                    const cb = mainTitle.querySelector('input[type="checkbox"]');
+                    if (cb) cb.checked = false;
+                }
+                renderOverview();
+            }
+
+            function syncOverviewToMain() {
+                // Reorder main titles to match overview
+                const overviewTitles = Array.from(document.querySelectorAll('.overview-title'));
+                const mainTitles = Array.from(document.querySelectorAll('.title-item'));
+                const container = document.getElementById('titles-list');
+                overviewTitles.forEach((ot, i) => {
+                    const idx = ot.getAttribute('data-index');
+                    const mt = document.querySelector('.title-item[data-index="' + idx + '"]');
+                    if (mt) container.appendChild(mt);
+                });
+                updateTitleIndices();
+                renderOverview();
+            }
+
+            function syncMainToOverview() {
+                // Reorder overview to match main titles
+                const mainTitles = Array.from(document.querySelectorAll('.title-item'));
+                const overviewContainer = document.getElementById('overview-titles');
+                mainTitles.forEach((mt, i) => {
+                    const idx = mt.getAttribute('data-index');
+                    const ot = document.querySelector('.overview-title[data-index="' + idx + '"]');
+                    if (ot) overviewContainer.appendChild(ot);
+                });
+                updateTitleIndices();
+                renderOverview();
+            }
+
+            function updateTitleIndices() {
+                // Update data-index for both views
+                const overviewTitles = Array.from(document.querySelectorAll('.overview-title'));
+                const mainTitles = Array.from(document.querySelectorAll('.title-item'));
+                overviewTitles.forEach((ot, i) => ot.setAttribute('data-index', i));
+                mainTitles.forEach((mt, i) => mt.setAttribute('data-index', i));
+            }
+
+            // Selection management functions
+            function updateSelectionCount() {
+                const checkboxes = document.querySelectorAll('input[name="selected_titles"]');
+                const checked = Array.from(checkboxes).filter(cb => cb.checked).length;
+                const total = checkboxes.length;
+                document.getElementById('selectedCount').textContent = checked;
+                document.getElementById('selectedCountBtn').textContent = checked;
+            }
+
+            function selectAll() {
+                const checkboxes = document.querySelectorAll('input[name="selected_titles"]');
+                checkboxes.forEach(cb => cb.checked = true);
+                updateSelectionCount();
+            }
+
+            function deselectAll() {
+                const checkboxes = document.querySelectorAll('input[name="selected_titles"]');
+                checkboxes.forEach(cb => cb.checked = false);
+                updateSelectionCount();
+            }
+        </script>
+        <!-- Global Preview Modal Root -->
+        <div id="ai-preview-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); align-items:center; justify-content:center; z-index:10000;">
+            <div style="position:relative; z-index:10001; background:#fff; width:90%; max-width:800px; max-height:80vh; overflow:auto; border-radius:8px; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <h3 style="margin:0;">AI Changes Preview</h3>
+                    <button type="button" onclick="closePreview()" class="remove-btn" style="background:#888;">&times;</button>
+                </div>
+                <div id="ai-preview-body" style="font-size:14px; color:#333;"></div>
+                <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+                    <button type="button" onclick="closePreview()" class="secondary">Cancel</button>
+                    <button type="button" onclick="confirmPreview()" style="background-color:#198754;">Apply Changes</button>
+                </div>
+            </div>
+        </div>
+    
+    <!-- AI Bot Widget -->
+    {% include 'ai_bot_widget.html' %}
+</body>
+</html>

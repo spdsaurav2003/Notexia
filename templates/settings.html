@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notexia - Settings</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f6f8fc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --primary: #000000;
+            --primary-2: #434343;
+            --ok-bg: #dcfce7;
+            --ok-text: #166534;
+            --indigo-soft: #e0e7ff;
+            --indigo-text: #3730a3;
+            --teal-soft: #ccfbf1;
+            --teal-text: #115e59;
+            --type-title: clamp(1.5rem, 2.8vw, 2rem);
+            --type-subtitle: 0.95rem;
+            --type-label: 0.9rem;
+            --type-body: 0.94rem;
+            --type-hint: 0.78rem;
+            --space-card: 24px;
+            --space-card-compact: 18px;
+            --space-grid: 14px;
+            --space-field-gap: 7px;
+            --space-field-pad: 12px;
+            --radius-card: 16px;
+            --radius-field: 12px;
+            --radius-input: 10px;
+            --field-py: 11px;
+            --field-px: 12px;
+            --shadow-soft: 0 14px 34px rgba(15, 23, 42, 0.10);
+            --shadow-strong: 0 24px 54px rgba(15, 23, 42, 0.16);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(1100px 500px at 5% -5%, #dbeafe 0%, transparent 70%),
+                radial-gradient(900px 480px at 100% 0%, #fecdd3 0%, transparent 66%),
+                linear-gradient(180deg, #f8f9ff 0%, var(--bg) 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .app-nav {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(12px) saturate(150%);
+            background: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+        }
+
+        .nav-wrap {
+            max-width: 1320px;
+            margin: 0 auto;
+            height: 72px;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            text-decoration: none;
+            color: #111827;
+            font-size: 1.55rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .chip {
+            padding: 9px 14px;
+            border-radius: 999px;
+            border: 1px solid #b7c4ff;
+            background: #dde5ff;
+            color: #312e81;
+            font-size: 0.82rem;
+            font-weight: 800;
+        }
+
+        .btn {
+            text-decoration: none;
+            border: 1px solid var(--line);
+            color: #1f2937;
+            background: #fff;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            border-color: #cbd5e1;
+        }
+
+        .nav-actions .btn {
+            border-radius: 999px;
+            border: none;
+            color: #ffffff;
+            background: linear-gradient(135deg, #0f0f10 0%, #4b4b4d 100%);
+            padding: 10px 18px;
+            font-size: 0.96rem;
+            font-weight: 800;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+        }
+
+        .nav-actions .btn:hover {
+            filter: brightness(1.06);
+        }
+
+        .nav-actions .btn-outline {
+            color: #111827;
+            background: #ffffff;
+            border: 2px solid #111827;
+            box-shadow: none;
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 24px auto 40px;
+            padding: 0 24px;
+        }
+
+        .hero {
+            position: relative;
+            border-radius: 18px;
+            padding: 26px;
+            margin-bottom: 16px;
+            color: #fff;
+            background: linear-gradient(125deg, #0f172a 0%, #1e293b 45%, #111827 100%);
+            box-shadow: 0 22px 52px rgba(15, 23, 42, 0.30);
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            right: -80px;
+            top: -90px;
+            background: radial-gradient(circle, rgba(148, 163, 184, 0.42), rgba(148, 163, 184, 0));
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(1.6rem, 2.5vw, 2rem);
+            letter-spacing: -0.02em;
+            font-weight: 900;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(203, 213, 225, 0.34);
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            padding: 6px 12px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero p {
+            margin: 8px 0 0;
+            max-width: 720px;
+            color: #cbd5e1;
+            line-height: 1.55;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-actions {
+            margin-top: 14px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-action {
+            text-decoration: none;
+            border-radius: 999px;
+            border: 1px solid rgba(203, 213, 225, 0.35);
+            padding: 8px 14px;
+            color: #f8fafc;
+            font-size: 0.8rem;
+            font-weight: 800;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-action:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        /* Keep settings hero readable under global shell overrides. */
+        body.settings-page.nx-unified-shell .hero .hero-kicker {
+            color: #e2e8f0 !important;
+        }
+
+        body.settings-page.nx-unified-shell .hero h1 {
+            color: #f8fafc !important;
+            -webkit-text-fill-color: #f8fafc !important;
+            text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+        }
+
+        body.settings-page.nx-unified-shell .hero p {
+            color: #dbe7ff !important;
+        }
+
+        .settings-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 330px;
+            gap: 16px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(17, 24, 39, 0.08);
+            border-radius: 18px;
+            padding: var(--space-card);
+            box-shadow: var(--shadow-soft);
+            backdrop-filter: blur(8px);
+        }
+
+        .side-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(17, 24, 39, 0.08);
+            border-radius: 18px;
+            padding: var(--space-card-compact);
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.10);
+            height: fit-content;
+            backdrop-filter: blur(8px);
+        }
+
+        .side-title {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: -0.01em;
+        }
+
+        .title {
+            margin: 0;
+            font-size: var(--type-title);
+            font-weight: 900;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: var(--type-subtitle);
+        }
+
+        .success {
+            margin: 16px 0 0;
+            border: 1px solid #86efac;
+            background: var(--ok-bg);
+            color: var(--ok-text);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .deleted {
+            margin: 16px 0 0;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #991b1b;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .grid {
+            margin-top: 18px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-grid);
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-field-gap);
+            border: 1px solid #dbe3f0;
+            border-radius: var(--radius-field);
+            padding: var(--space-field-pad);
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: var(--type-label);
+            font-weight: 700;
+            color: #334155;
+        }
+
+        input,
+        select {
+            width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: var(--radius-input);
+            padding: var(--field-py) var(--field-px);
+            font-family: inherit;
+            font-size: var(--type-body);
+            color: var(--text);
+            background: #fff;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #111827;
+            box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.12);
+        }
+
+        .hint {
+            margin: 3px 0 0;
+            color: #64748b;
+            font-size: var(--type-hint);
+            line-height: 1.45;
+        }
+
+        .quick-list {
+            margin: 12px 0 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 8px;
+        }
+
+        .quick-list li {
+            border: 1px solid #dbe3f0;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 0.84rem;
+            line-height: 1.45;
+            color: #334155;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        }
+
+        .badge-row {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .mini-badge {
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        .mini-indigo {
+            background: var(--indigo-soft);
+            color: var(--indigo-text);
+        }
+
+        .mini-teal {
+            background: var(--teal-soft);
+            color: var(--teal-text);
+        }
+
+        .actions {
+            margin-top: 18px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            border: none;
+            color: #fff;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 10px 24px rgba(17, 24, 39, 0.28);
+        }
+
+        .btn-danger {
+            border: 1px solid #ef4444;
+            color: #b91c1c;
+            background: #fff1f2;
+            cursor: pointer;
+        }
+
+        .btn-danger:hover {
+            border-color: #dc2626;
+            background: #ffe4e6;
+            box-shadow: none;
+        }
+
+        @media (max-width: 768px) {
+            .nav-wrap {
+                height: auto;
+                min-height: 68px;
+                padding: 10px 16px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .nav-actions {
+                width: 100%;
+                gap: 8px;
+                justify-content: flex-start;
+            }
+
+            .nav-actions .btn {
+                padding: 9px 14px;
+                font-size: 0.88rem;
+            }
+
+            .container {
+                margin-top: 16px;
+                padding: 0 16px;
+            }
+
+            .card {
+                padding: 18px;
+                border-radius: 14px;
+            }
+
+            .hero {
+                padding: 20px;
+                border-radius: 16px;
+            }
+
+            .settings-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                justify-content: flex-start;
+            }
+
+            .actions .btn,
+            .actions .btn-primary {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-global.css') }}" />
+</head>
+<body class="settings-page">
+    <nav class="app-nav">
+        <div class="nav-wrap">
+            <a class="brand" href="/">
+                <span>📚</span>
+                <span>Notexia</span>
+            </a>
+            <div class="nav-actions">
+                {% if current_user_name %}
+                <span class="chip">Hi, {{ current_user_name }}</span>
+                {% endif %}
+                <a class="btn" href="/dashboard">Dashboard</a>
+                <a class="btn btn-primary" href="/settings">Settings</a>
+                <a class="btn" href="/organize">📚 Organize</a>
+                <a class="btn" href="/tools">Tools</a>
+                <a class="btn" href="/profile">Profile</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="hero">
+            <span class="hero-kicker">Preferences</span>
+            <h1>Tune Your Workflow</h1>
+            <p>Speech, OCR, subtitles, and export preferences ko ek jagah manage karo. Yeh settings current session par instant effect deti hain.</p>
+        </section>
+
+        <section class="settings-layout">
+            <section class="card">
+                <h1 class="title">Settings</h1>
+                <p class="subtitle">Yahan se app behavior customize karo. Ye settings current session me save hoti hain.</p>
+
+                {% if saved %}
+                <div class="success">Settings saved successfully.</div>
+                {% endif %}
+
+                {% if deleted %}
+                <div class="deleted">Saved settings delete ho gayi hain. Defaults restore kar diye gaye hain.</div>
+                {% endif %}
+
+                <form method="post" action="/settings">
+                    <div class="grid">
+                        <div class="field full">
+                            <label for="yt_langs">YouTube subtitle languages</label>
+                            <input id="yt_langs" name="yt_langs" type="text" value="{{ settings.yt_langs }}" placeholder="en,hi" />
+                            <p class="hint">Comma separated language codes. Example: en,hi,ur</p>
+                        </div>
+
+                        <div class="field">
+                            <label for="stt_task">Speech-to-text task</label>
+                            <select id="stt_task" name="stt_task">
+                                <option value="transcribe" {% if settings.stt_task == 'transcribe' %}selected{% endif %}>Transcribe</option>
+                                <option value="translate" {% if settings.stt_task == 'translate' %}selected{% endif %}>Translate to English</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="cookie_src">Cookie source</label>
+                            <select id="cookie_src" name="cookie_src">
+                                <option value="auto" {% if settings.cookie_src == 'auto' %}selected{% endif %}>Auto</option>
+                                <option value="browser" {% if settings.cookie_src == 'browser' %}selected{% endif %}>Browser</option>
+                                <option value="file" {% if settings.cookie_src == 'file' %}selected{% endif %}>File</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="pdf_theme">PDF theme</label>
+                            <select id="pdf_theme" name="pdf_theme">
+                                <option value="modern" {% if settings.pdf_theme == 'modern' %}selected{% endif %}>Modern</option>
+                                <option value="classic" {% if settings.pdf_theme == 'classic' %}selected{% endif %}>Classic</option>
+                                <option value="academic" {% if settings.pdf_theme == 'academic' %}selected{% endif %}>Academic</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="ocr_engine">OCR engine</label>
+                            <select id="ocr_engine" name="ocr_engine">
+                                <option value="auto" {% if settings.ocr_engine == 'auto' %}selected{% endif %}>Auto</option>
+                                <option value="tesseract" {% if settings.ocr_engine == 'tesseract' %}selected{% endif %}>Tesseract</option>
+                                <option value="easyocr" {% if settings.ocr_engine == 'easyocr' %}selected{% endif %}>EasyOCR</option>
+                                <option value="google" {% if settings.ocr_engine == 'google' %}selected{% endif %}>Google</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="ocr_conf_threshold">OCR confidence threshold</label>
+                            <input id="ocr_conf_threshold" name="ocr_conf_threshold" type="number" step="0.01" min="0" max="1" value="{{ settings.ocr_conf_threshold }}" />
+                            <p class="hint">Recommended range: 0.35 to 0.60</p>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <a class="btn" href="/app">Cancel</a>
+                        <button class="btn btn-danger" type="submit" name="action" value="delete" onclick="return confirm('Saved settings delete karni hain? Defaults restore ho jayenge.');">Delete Settings</button>
+                        <button class="btn btn-primary" type="submit" name="action" value="save">Save Settings</button>
+                    </div>
+                </form>
+            </section>
+
+            <aside class="side-card">
+                <h3 class="side-title">Quick Tips</h3>
+                <ul class="quick-list">
+                    <li><strong>OCR:</strong> Tesseract fast hai, EasyOCR messy text me better hota hai.</li>
+                    <li><strong>STT:</strong> Agar mixed language audio hai to pehle <em>Transcribe</em> try karo.</li>
+                    <li><strong>Languages:</strong> en,hi jaisa order detection priority decide karta hai.</li>
+                    <li><strong>Confidence:</strong> Low values zyada text capture karte hain, high values cleaner output dete hain.</li>
+                </ul>
+
+                <div class="badge-row">
+                    <span class="mini-badge mini-indigo">Session Based</span>
+                    <span class="mini-badge mini-teal">Instant Effect</span>
+                </div>
+            </aside>
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='js/landing-global.js') }}" defer></script>
+    {% include 'ai_bot_widget.html' %}
+</body>
+</html>

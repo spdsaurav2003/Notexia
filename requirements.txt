@@ -1,0 +1,33 @@
+Flask==2.3.3
+requests==2.31.0
+beautifulsoup4==4.12.2
+Pillow==10.0.1
+reportlab==4.0.4
+google-generativeai==0.8.5
+googletrans-py
+youtube-transcript-api
+lxml==4.9.3
+python-dotenv==1.0.0
+python-pptx
+python-docx
+openpyxl
+xlrd
+Flask-Session
+PyMuPDF
+gTTS
+docx2pdf
+pytesseract
+openai
+anthropic
+yt-dlp
+faster-whisper
+imageio-ffmpeg
+# Added advanced handwriting OCR dependencies (optional; fallback to Tesseract if absent)
+easyocr
+opencv-python-headless
+rq
+redis
+# Optional transformer-based handwriting (TrOCR). Heavy; install only if needed.
+transformers
+torch
+
